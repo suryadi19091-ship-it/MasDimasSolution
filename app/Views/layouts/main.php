@@ -14,7 +14,11 @@
             --success-color: #22c55e;
             --warning-color: #f59e0b;
             --danger-color: #ef4444;
-            --sidebar-width: 260px;
+            --sidebar-width: 220px;
+        }
+        
+        html {
+            font-size: 85%;
         }
         
         body {
@@ -202,14 +206,32 @@
                 margin-left: 0;
             }
         }
+        
+        /* Sidebar Toggle Animation & States */
+        .sidebar, .main-content {
+            transition: all 0.3s ease;
+        }
+        
+        body.sidebar-closed .sidebar {
+            transform: translateX(-100%);
+        }
+        
+        body.sidebar-closed .main-content {
+            margin-left: 0;
+        }
     </style>
 </head>
 <body>
     <!-- Sidebar -->
     <aside class="sidebar">
-        <a href="<?= session()->get('role') === 'admin' ? '/admin/dashboard' : '/customer/dashboard' ?>" class="sidebar-brand">
-            <i class="bi bi-car-front-fill"></i>
-            <span>Mas Dimas</span>
+        <a href="<?= session()->get('role') === 'admin' ? '/admin/dashboard' : '/customer/dashboard' ?>" class="sidebar-brand flex-column text-center py-3">
+            <div class="position-relative mb-3 mx-auto" style="width: 120px; height: 120px; background: white; border-radius: 50%; padding: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <img src="/images/logo.png" alt="Mas Dimas" class="img-fluid" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <div class="brand-text">
+                <span class="d-block text-white" style="font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">MAS DIMAS</span>
+                <span class="d-block text-white-50" style="font-size: 0.75rem; letter-spacing: 2px;">SOLUTIONS</span>
+            </div>
         </a>
         
         <ul class="sidebar-menu">
@@ -277,7 +299,10 @@
     <main class="main-content">
         <!-- Top Navbar -->
         <nav class="top-navbar">
-            <div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn border-0 p-0" id="sidebarToggle">
+                    <i class="bi bi-list fs-3 text-primary"></i>
+                </button>
                 <h4 class="mb-0"><?= $title ?? 'Dashboard' ?></h4>
             </div>
             
@@ -345,5 +370,32 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <?= $this->renderSection('scripts') ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (window.innerWidth >= 768) {
+                        document.body.classList.toggle('sidebar-closed');
+                    } else {
+                        sidebar.classList.toggle('show');
+                    }
+                });
+            }
+            
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth < 768 && 
+                    sidebar.classList.contains('show') && 
+                    !sidebar.contains(e.target) && 
+                    !sidebarToggle.contains(e.target)) {
+                    sidebar.classList.remove('show');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
