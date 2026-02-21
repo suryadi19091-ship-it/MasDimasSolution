@@ -10,6 +10,7 @@ use App\Models\NotificationModel;
 use App\Models\ChatMessageModel;
 use App\Models\UserModel;
 use App\Models\RequestStatusHistoryModel;
+use App\Models\PaymentSettingModel;
 
 class AdminController extends BaseController
 {
@@ -20,6 +21,7 @@ class AdminController extends BaseController
     protected $notificationModel;
     protected $chatMessageModel;
     protected $userModel;
+    protected $paymentSettingModel;
 
     public function __construct()
     {
@@ -30,6 +32,7 @@ class AdminController extends BaseController
         $this->notificationModel = new NotificationModel();
         $this->chatMessageModel = new ChatMessageModel();
         $this->userModel = new UserModel();
+        $this->paymentSettingModel = new PaymentSettingModel();
     }
 
     /**
@@ -38,14 +41,14 @@ class AdminController extends BaseController
     public function dashboard()
     {
         $data = [
-            'title'           => 'Dashboard Admin',
-            'total_requests'  => $this->serviceRequestModel->countByStatus(),
-            'pending_count'   => $this->serviceRequestModel->countByStatus('pending'),
-            'processing_count'=> $this->serviceRequestModel->countByStatus('diproses'),
-            'completed_count' => $this->serviceRequestModel->countByStatus('selesai'),
+            'title' => 'Dashboard Admin',
+            'total_requests' => $this->serviceRequestModel->countByStatus(),
+            'pending_count' => $this->serviceRequestModel->countByStatus('menunggu_estimasi'),
+            'processing_count' => $this->serviceRequestModel->countByStatus('masuk_birojasa'),
+            'completed_count' => $this->serviceRequestModel->countByStatus('selesai_pengurusan'),
             'recent_requests' => $this->serviceRequestModel->getAllWithDetails(),
             'total_customers' => $this->userModel->where('role', 'customer')->countAllResults(),
-            'total_services'  => $this->serviceModel->countAllResults(),
+            'total_services' => $this->serviceModel->countAllResults(),
         ];
 
         return view('admin/dashboard', $data);
@@ -59,9 +62,9 @@ class AdminController extends BaseController
         $status = $this->request->getGet('status');
 
         $data = [
-            'title'    => 'Daftar Permintaan',
+            'title' => 'Daftar Permintaan',
             'requests' => $status ? $this->serviceRequestModel->getByStatus($status) : $this->serviceRequestModel->getAllWithDetails(),
-            'filter'   => $status,
+            'filter' => $status,
         ];
 
         return view('admin/requests', $data);
@@ -73,27 +76,112 @@ class AdminController extends BaseController
     public function requestDetail($id)
     {
         $request = $this->serviceRequestModel->getWithDetails($id);
-        
+
         if (!$request) {
             return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
         }
 
         $data = [
-            'title'    => 'Detail Permintaan #' . $id,
-            'request'  => $request,
+            'title' => 'Detail Permintaan #' . str_pad($id, 5, '0', STR_PAD_LEFT),
+            'request' => $request,
             'services' => $this->serviceModel->getActiveServices(),
+            'process_steps' => ServiceRequestModel::getProcessSteps($request['service_category'] ?? 'perpanjangan'),
         ];
 
         return view('admin/request_detail', $data);
     }
 
     /**
-     * Update request status
+     * Submit estimate (tax + service fee)
+     */
+    public function submitEstimate($id)
+    {
+        $request = $this->serviceRequestModel->find($id);
+
+        if (!$request) {
+            return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
+        }
+
+        $estimatedTax = $this->request->getPost('estimated_tax');
+        $serviceFee = $this->request->getPost('service_fee');
+        $totalAmount = floatval($estimatedTax) + floatval($serviceFee);
+
+        $this->serviceRequestModel->update($id, [
+            'estimated_tax' => $estimatedTax,
+            'service_fee' => $serviceFee,
+            'total_amount' => $totalAmount,
+        ]);
+
+        $this->serviceRequestModel->updateStatus(
+            $id,
+            'estimasi_dikirim',
+            session()->get('user_id'),
+            'Estimasi biaya: Pajak Rp ' . number_format($estimatedTax, 0, ',', '.') . ' + Jasa Rp ' . number_format($serviceFee, 0, ',', '.') . ' = Total Rp ' . number_format($totalAmount, 0, ',', '.')
+        );
+
+        return redirect()->to('/admin/request/' . $id)->with('success', 'Estimasi biaya berhasil dikirim ke customer.');
+    }
+
+    /**
+     * Confirm payment
+     */
+    public function confirmPayment($id)
+    {
+        $request = $this->serviceRequestModel->find($id);
+
+        if (!$request) {
+            return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
+        }
+
+        $this->serviceRequestModel->update($id, [
+            'payment_status' => 'confirmed',
+        ]);
+
+        $this->serviceRequestModel->updateStatus(
+            $id,
+            'upload_dokumen',
+            session()->get('user_id'),
+            'Pembayaran dikonfirmasi oleh admin'
+        );
+
+        return redirect()->to('/admin/request/' . $id)->with('success', 'Pembayaran berhasil dikonfirmasi.');
+    }
+
+    /**
+     * Update process status with photo proof
+     */
+    public function updateProcessStatus($id)
+    {
+        $request = $this->serviceRequestModel->find($id);
+
+        if (!$request) {
+            return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
+        }
+
+        $status = $this->request->getPost('status');
+        $notes = $this->request->getPost('notes');
+        $photoProof = null;
+
+        // Handle photo upload
+        $photoFile = $this->request->getFile('photo_proof');
+        if ($photoFile && $photoFile->isValid() && !$photoFile->hasMoved()) {
+            $photoName = $photoFile->getRandomName();
+            $photoFile->move(WRITEPATH . 'uploads/process_photos', $photoName);
+            $photoProof = 'uploads/process_photos/' . $photoName;
+        }
+
+        $this->serviceRequestModel->updateStatus($id, $status, session()->get('user_id'), $notes, $photoProof);
+
+        return redirect()->to('/admin/request/' . $id)->with('success', 'Status proses berhasil diperbarui.');
+    }
+
+    /**
+     * Update request status (legacy)
      */
     public function updateStatus($id)
     {
         $request = $this->serviceRequestModel->find($id);
-        
+
         if (!$request) {
             return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
         }
@@ -112,7 +200,7 @@ class AdminController extends BaseController
     public function services()
     {
         $data = [
-            'title'    => 'Kelola Layanan',
+            'title' => 'Kelola Layanan',
             'services' => $this->serviceModel->findAll(),
         ];
 
@@ -137,9 +225,9 @@ class AdminController extends BaseController
     public function saveService()
     {
         $rules = [
-            'name'        => 'required|min_length[3]|max_length[100]',
+            'name' => 'required|min_length[3]|max_length[100]',
             'description' => 'permit_empty',
-            'price'       => 'permit_empty|decimal',
+            'price' => 'permit_empty|decimal',
         ];
 
         if (!$this->validate($rules)) {
@@ -147,11 +235,12 @@ class AdminController extends BaseController
         }
 
         $serviceId = $this->serviceModel->insert([
-            'name'        => $this->request->getPost('name'),
+            'name' => $this->request->getPost('name'),
             'description' => $this->request->getPost('description'),
-            'price'       => $this->request->getPost('price') ?: 0,
-            'icon'        => $this->request->getPost('icon'),
-            'is_active'   => $this->request->getPost('is_active') ? 1 : 0,
+            'price' => $this->request->getPost('price') ?: 0,
+            'icon' => $this->request->getPost('icon'),
+            'is_active' => $this->request->getPost('is_active') ? 1 : 0,
+            'service_category' => $this->request->getPost('service_category'),
         ]);
 
         // Add requirements
@@ -160,10 +249,10 @@ class AdminController extends BaseController
             foreach ($requirements as $req) {
                 if (!empty($req['name'])) {
                     $this->serviceRequirementModel->insert([
-                        'service_id'       => $serviceId,
+                        'service_id' => $serviceId,
                         'requirement_name' => $req['name'],
-                        'description'      => $req['description'] ?? '',
-                        'is_mandatory'     => isset($req['mandatory']) ? 1 : 0,
+                        'description' => $req['description'] ?? '',
+                        'is_mandatory' => isset($req['mandatory']) ? 1 : 0,
                     ]);
                 }
             }
@@ -178,13 +267,13 @@ class AdminController extends BaseController
     public function editService($id)
     {
         $service = $this->serviceModel->getWithRequirements($id);
-        
+
         if (!$service) {
             return redirect()->to('/admin/services')->with('error', 'Layanan tidak ditemukan.');
         }
 
         $data = [
-            'title'   => 'Edit Layanan',
+            'title' => 'Edit Layanan',
             'service' => $service,
         ];
 
@@ -197,15 +286,15 @@ class AdminController extends BaseController
     public function updateService($id)
     {
         $service = $this->serviceModel->find($id);
-        
+
         if (!$service) {
             return redirect()->to('/admin/services')->with('error', 'Layanan tidak ditemukan.');
         }
 
         $rules = [
-            'name'        => 'required|min_length[3]|max_length[100]',
+            'name' => 'required|min_length[3]|max_length[100]',
             'description' => 'permit_empty',
-            'price'       => 'permit_empty|decimal',
+            'price' => 'permit_empty|decimal',
         ];
 
         if (!$this->validate($rules)) {
@@ -213,11 +302,12 @@ class AdminController extends BaseController
         }
 
         $this->serviceModel->update($id, [
-            'name'        => $this->request->getPost('name'),
+            'name' => $this->request->getPost('name'),
             'description' => $this->request->getPost('description'),
-            'price'       => $this->request->getPost('price') ?: 0,
-            'icon'        => $this->request->getPost('icon'),
-            'is_active'   => $this->request->getPost('is_active') ? 1 : 0,
+            'price' => $this->request->getPost('price') ?: 0,
+            'icon' => $this->request->getPost('icon'),
+            'is_active' => $this->request->getPost('is_active') ? 1 : 0,
+            'service_category' => $this->request->getPost('service_category'),
         ]);
 
         // Delete old requirements and add new ones
@@ -228,10 +318,10 @@ class AdminController extends BaseController
             foreach ($requirements as $req) {
                 if (!empty($req['name'])) {
                     $this->serviceRequirementModel->insert([
-                        'service_id'       => $id,
+                        'service_id' => $id,
                         'requirement_name' => $req['name'],
-                        'description'      => $req['description'] ?? '',
-                        'is_mandatory'     => isset($req['mandatory']) ? 1 : 0,
+                        'description' => $req['description'] ?? '',
+                        'is_mandatory' => isset($req['mandatory']) ? 1 : 0,
                     ]);
                 }
             }
@@ -246,7 +336,7 @@ class AdminController extends BaseController
     public function deleteService($id)
     {
         $service = $this->serviceModel->find($id);
-        
+
         if (!$service) {
             return redirect()->to('/admin/services')->with('error', 'Layanan tidak ditemukan.');
         }
@@ -268,7 +358,7 @@ class AdminController extends BaseController
     public function customers()
     {
         $data = [
-            'title'     => 'Daftar Pelanggan',
+            'title' => 'Daftar Pelanggan',
             'customers' => $this->userModel->where('role', 'customer')->findAll(),
         ];
 
@@ -283,7 +373,7 @@ class AdminController extends BaseController
         $userId = session()->get('user_id');
 
         $data = [
-            'title'         => 'Notifikasi',
+            'title' => 'Notifikasi',
             'notifications' => $this->notificationModel->getByUserId($userId),
         ];
 
@@ -299,7 +389,7 @@ class AdminController extends BaseController
     public function chat($requestId)
     {
         $request = $this->serviceRequestModel->getWithDetails($requestId);
-        
+
         if (!$request) {
             return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
         }
@@ -308,8 +398,8 @@ class AdminController extends BaseController
         $this->chatMessageModel->markAsRead($requestId, session()->get('user_id'));
 
         $data = [
-            'title'    => 'Chat - Permintaan #' . $requestId,
-            'request'  => $request,
+            'title' => 'Chat - Permintaan #' . $requestId,
+            'request' => $request,
             'messages' => $this->chatMessageModel->getByRequestId($requestId),
         ];
 
@@ -322,7 +412,7 @@ class AdminController extends BaseController
     public function sendMessage($requestId)
     {
         $request = $this->serviceRequestModel->find($requestId);
-        
+
         if (!$request) {
             return $this->response->setJSON(['success' => false, 'message' => 'Permintaan tidak ditemukan.']);
         }
@@ -335,5 +425,51 @@ class AdminController extends BaseController
         $messageId = $this->chatMessageModel->sendMessage($requestId, session()->get('user_id'), $message);
 
         return $this->response->setJSON(['success' => true, 'message_id' => $messageId]);
+    }
+
+    /**
+     * Payment settings page
+     */
+    public function paymentSettings()
+    {
+        $data = [
+            'title' => 'Pengaturan Pembayaran',
+            'qris_image' => $this->paymentSettingModel->getQrisImage(),
+            'bank_accounts' => $this->paymentSettingModel->getBankAccounts(),
+        ];
+
+        return view('admin/payment_settings', $data);
+    }
+
+    /**
+     * Save payment settings
+     */
+    public function savePaymentSettings()
+    {
+        // Handle QRIS image upload
+        $qrisFile = $this->request->getFile('qris_image');
+        if ($qrisFile && $qrisFile->isValid() && !$qrisFile->hasMoved()) {
+            $qrisName = $qrisFile->getRandomName();
+            $qrisFile->move(WRITEPATH . 'uploads/settings', $qrisName);
+            $this->paymentSettingModel->setQrisImage('uploads/settings/' . $qrisName);
+        }
+
+        // Handle bank accounts
+        $bankAccounts = $this->request->getPost('bank_accounts');
+        if ($bankAccounts) {
+            $accounts = [];
+            foreach ($bankAccounts as $acc) {
+                if (!empty($acc['bank']) && !empty($acc['account_number'])) {
+                    $accounts[] = [
+                        'bank' => $acc['bank'],
+                        'account_number' => $acc['account_number'],
+                        'account_name' => $acc['account_name'] ?? '',
+                    ];
+                }
+            }
+            $this->paymentSettingModel->setBankAccounts($accounts);
+        }
+
+        return redirect()->to('/admin/payment-settings')->with('success', 'Pengaturan pembayaran berhasil disimpan.');
     }
 }

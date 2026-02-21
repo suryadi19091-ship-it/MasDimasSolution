@@ -1,83 +1,75 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<!-- Stats -->
-<div class="row g-4 mb-4">
-    <div class="col-md-6 col-lg-3">
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
         <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="mb-1"><?= $total_requests ?></h3>
-                    <p class="mb-0 opacity-75">Total Permintaan</p>
+                    <div class="small opacity-75">Total Permintaan</div>
+                    <div class="fs-4 fw-bold"><?= $total_requests ?></div>
                 </div>
-                <i class="bi bi-file-earmark-text fs-1 opacity-50"></i>
+                <i class="bi bi-file-earmark-text fs-3 opacity-50"></i>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-3">
         <div class="stat-card warning">
-            <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="mb-1"><?= $pending_count ?></h3>
-                    <p class="mb-0 opacity-75">Menunggu Proses</p>
+                    <div class="small opacity-75">Menunggu Estimasi</div>
+                    <div class="fs-4 fw-bold"><?= $pending_count ?></div>
                 </div>
-                <i class="bi bi-hourglass-split fs-1 opacity-50"></i>
+                <i class="bi bi-hourglass-split fs-3 opacity-50"></i>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-3">
         <div class="stat-card info">
-            <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="mb-1"><?= $processing_count ?></h3>
-                    <p class="mb-0 opacity-75">Sedang Diproses</p>
+                    <div class="small opacity-75">Sedang Diproses</div>
+                    <div class="fs-4 fw-bold"><?= $processing_count ?></div>
                 </div>
-                <i class="bi bi-gear fs-1 opacity-50"></i>
+                <i class="bi bi-arrow-repeat fs-3 opacity-50"></i>
             </div>
         </div>
     </div>
-    <div class="col-md-6 col-lg-3">
+    <div class="col-md-3">
         <div class="stat-card success">
-            <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="mb-1"><?= $completed_count ?></h3>
-                    <p class="mb-0 opacity-75">Selesai</p>
+                    <div class="small opacity-75">Selesai</div>
+                    <div class="fs-4 fw-bold"><?= $completed_count ?></div>
                 </div>
-                <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                <i class="bi bi-check-circle fs-3 opacity-50"></i>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Quick Stats -->
-<div class="row g-4 mb-4">
+<!-- Summary Row -->
+<div class="row g-3 mb-4">
     <div class="col-md-6">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-body d-flex align-items-center">
-                <div class="me-4">
-                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
-                        <i class="bi bi-people text-primary fs-3"></i>
-                    </div>
-                </div>
+            <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <h4 class="mb-0"><?= $total_customers ?></h4>
-                    <p class="text-muted mb-0">Total Pelanggan</p>
+                    <div class="text-muted small">Total Pelanggan</div>
+                    <div class="fs-4 fw-bold text-primary"><?= $total_customers ?></div>
                 </div>
+                <i class="bi bi-people text-primary fs-3"></i>
             </div>
         </div>
     </div>
     <div class="col-md-6">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-body d-flex align-items-center">
-                <div class="me-4">
-                    <div class="bg-success bg-opacity-10 p-3 rounded-circle">
-                        <i class="bi bi-grid text-success fs-3"></i>
-                    </div>
-                </div>
+            <div class="card-body d-flex align-items-center justify-content-between">
                 <div>
-                    <h4 class="mb-0"><?= $total_services ?></h4>
-                    <p class="text-muted mb-0">Layanan Aktif</p>
+                    <div class="text-muted small">Total Layanan</div>
+                    <div class="fs-4 fw-bold text-primary"><?= $total_services ?></div>
                 </div>
+                <i class="bi bi-gear text-primary fs-3"></i>
             </div>
         </div>
     </div>
@@ -90,51 +82,38 @@
         <a href="/admin/requests" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
     </div>
     <div class="card-body p-0">
-        <?php if (!empty($recent_requests)): ?>
+        <?php if (empty($recent_requests)): ?>
+            <div class="text-center py-5 text-muted">Belum ada permintaan.</div>
+        <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>No.</th>
+                            <th>ID</th>
                             <th>Pelanggan</th>
                             <th>Layanan</th>
-                            <th>Tanggal</th>
+                            <th>No. Polisi</th>
                             <th>Status</th>
-                            <th>Aksi</th>
+                            <th>Tanggal</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach (array_slice($recent_requests, 0, 10) as $request): ?>
-                            <?php
-                            $statusColors = [
-                                'pending' => 'warning',
-                                'diproses' => 'info',
-                                'selesai' => 'success',
-                                'menunggu_konfirmasi' => 'primary',
-                                'diantar' => 'info',
-                                'diambil' => 'success',
-                            ];
-                            $statusLabels = [
-                                'pending' => 'Menunggu',
-                                'diproses' => 'Diproses',
-                                'selesai' => 'Selesai',
-                                'menunggu_konfirmasi' => 'Konfirmasi',
-                                'diantar' => 'Diantar',
-                                'diambil' => 'Diambil',
-                            ];
-                            ?>
+                        <?php foreach (array_slice($recent_requests, 0, 10) as $req): ?>
                             <tr>
-                                <td><strong>#<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?></strong></td>
-                                <td><?= $request['customer_name'] ?></td>
-                                <td><?= $request['service_name'] ?></td>
-                                <td><?= date('d M Y', strtotime($request['created_at'])) ?></td>
+                                <td class="fw-semibold">#<?= str_pad($req['id'], 5, '0', STR_PAD_LEFT) ?></td>
+                                <td><?= $req['customer_name'] ?></td>
+                                <td><?= $req['service_name'] ?></td>
+                                <td class="text-primary fw-semibold"><?= $req['no_polisi'] ?? '-' ?></td>
                                 <td>
-                                    <span class="badge bg-<?= $statusColors[$request['status']] ?? 'secondary' ?>">
-                                        <?= $statusLabels[$request['status']] ?? $request['status'] ?>
+                                    <span
+                                        class="badge bg-<?= \App\Models\RequestStatusHistoryModel::getStatusColor($req['status']) ?>">
+                                        <?= \App\Models\RequestStatusHistoryModel::getStatusLabel($req['status']) ?>
                                     </span>
                                 </td>
+                                <td class="text-muted small"><?= date('d M Y', strtotime($req['created_at'])) ?></td>
                                 <td>
-                                    <a href="/admin/request/<?= $request['id'] ?>" class="btn btn-sm btn-primary">
+                                    <a href="/admin/request/<?= $req['id'] ?>" class="btn btn-sm btn-outline-primary">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                 </td>
@@ -142,11 +121,6 @@
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>
-        <?php else: ?>
-            <div class="text-center py-5">
-                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
-                <p class="text-muted mt-3">Belum ada permintaan.</p>
             </div>
         <?php endif; ?>
     </div>

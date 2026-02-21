@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,17 +17,17 @@
             --danger-color: #ef4444;
             --sidebar-width: 220px;
         }
-        
+
         html {
             font-size: 85%;
         }
-        
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f1f5f9;
             min-height: 100vh;
         }
-        
+
         .sidebar {
             position: fixed;
             top: 0;
@@ -38,7 +39,7 @@
             z-index: 1000;
             overflow-y: auto;
         }
-        
+
         .sidebar-brand {
             color: white;
             font-size: 1.5rem;
@@ -49,126 +50,126 @@
             gap: 0.75rem;
             margin-bottom: 2rem;
             padding-bottom: 1rem;
-            border-bottom: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
         }
-        
+
         .sidebar-menu {
             list-style: none;
             padding: 0;
             margin: 0;
         }
-        
+
         .sidebar-menu li {
             margin-bottom: 0.5rem;
         }
-        
+
         .sidebar-menu a {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-            color: rgba(255,255,255,0.8);
+            color: rgba(255, 255, 255, 0.8);
             text-decoration: none;
             padding: 0.75rem 1rem;
             border-radius: 0.5rem;
             transition: all 0.3s ease;
         }
-        
+
         .sidebar-menu a:hover,
         .sidebar-menu a.active {
-            background: rgba(255,255,255,0.15);
+            background: rgba(255, 255, 255, 0.15);
             color: white;
         }
-        
+
         .sidebar-menu a i {
             font-size: 1.25rem;
         }
-        
+
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
         }
-        
+
         .top-navbar {
             background: white;
             padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
             position: sticky;
             top: 0;
             z-index: 100;
         }
-        
+
         .page-content {
             padding: 2rem;
         }
-        
+
         .card {
             border: none;
             border-radius: 1rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
-        
+
         .card-header {
             background: white;
             border-bottom: 1px solid #e2e8f0;
             font-weight: 600;
         }
-        
+
         .stat-card {
             background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
             color: white;
             border-radius: 1rem;
             padding: 1.5rem;
         }
-        
+
         .stat-card.success {
             background: linear-gradient(135deg, var(--success-color), #16a34a);
         }
-        
+
         .stat-card.warning {
             background: linear-gradient(135deg, var(--warning-color), #d97706);
         }
-        
+
         .stat-card.info {
             background: linear-gradient(135deg, #06b6d4, #0891b2);
         }
-        
+
         .btn-primary {
             background: var(--primary-color);
             border-color: var(--primary-color);
         }
-        
+
         .btn-primary:hover {
             background: var(--primary-dark);
             border-color: var(--primary-dark);
         }
-        
+
         .table th {
             font-weight: 600;
             color: var(--secondary-color);
             border-top: none;
         }
-        
+
         .badge {
             font-weight: 500;
             padding: 0.5em 0.75em;
         }
-        
+
         .dropdown-menu {
             border: none;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
             border-radius: 0.5rem;
         }
-        
+
         .user-dropdown {
             display: flex;
             align-items: center;
             gap: 0.75rem;
             cursor: pointer;
         }
-        
+
         .user-avatar {
             width: 40px;
             height: 40px;
@@ -180,60 +181,67 @@
             justify-content: center;
             font-weight: 600;
         }
-        
+
         .notification-badge {
             position: relative;
         }
-        
+
         .notification-badge .badge {
             position: absolute;
             top: -5px;
             right: -5px;
             font-size: 0.65rem;
         }
-        
+
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
                 transition: transform 0.3s ease;
             }
-            
+
             .sidebar.show {
                 transform: translateX(0);
             }
-            
+
             .main-content {
                 margin-left: 0;
             }
         }
-        
+
         /* Sidebar Toggle Animation & States */
-        .sidebar, .main-content {
+        .sidebar,
+        .main-content {
             transition: all 0.3s ease;
         }
-        
+
         body.sidebar-closed .sidebar {
             transform: translateX(-100%);
         }
-        
+
         body.sidebar-closed .main-content {
             margin-left: 0;
         }
     </style>
 </head>
+
 <body>
     <!-- Sidebar -->
     <aside class="sidebar">
-        <a href="<?= session()->get('role') === 'admin' ? '/admin/dashboard' : '/customer/dashboard' ?>" class="sidebar-brand flex-column text-center py-3">
-            <div class="position-relative mb-3 mx-auto" style="width: 120px; height: 120px; background: white; border-radius: 50%; padding: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-                <img src="/images/logo.png" alt="Mas Dimas" class="img-fluid" style="width: 100%; height: 100%; object-fit: contain;">
+        <a href="<?= session()->get('role') === 'admin' ? '/admin/dashboard' : '/customer/dashboard' ?>"
+            class="sidebar-brand flex-column text-center py-3">
+            <div class="position-relative mb-3 mx-auto"
+                style="width: 120px; height: 120px; background: white; border-radius: 50%; padding: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <img src="/images/logo.png" alt="Mas Dimas" class="img-fluid"
+                    style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <div class="brand-text">
-                <span class="d-block text-white" style="font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">MAS DIMAS</span>
+                <span class="d-block text-white"
+                    style="font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">MAS
+                    DIMAS</span>
                 <span class="d-block text-white-50" style="font-size: 0.75rem; letter-spacing: 2px;">SOLUTIONS</span>
             </div>
         </a>
-        
+
         <ul class="sidebar-menu">
             <?php if (session()->get('role') === 'admin'): ?>
                 <li>
@@ -266,6 +274,13 @@
                         <span>Notifikasi</span>
                     </a>
                 </li>
+                <li>
+                    <a href="/admin/payment-settings"
+                        class="<?= uri_string() === 'admin/payment-settings' ? 'active' : '' ?>">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Pengaturan Bayar</span>
+                    </a>
+                </li>
             <?php else: ?>
                 <li>
                     <a href="/customer/dashboard" class="<?= uri_string() === 'customer/dashboard' ? 'active' : '' ?>">
@@ -274,19 +289,22 @@
                     </a>
                 </li>
                 <li>
-                    <a href="/customer/services" class="<?= str_starts_with(uri_string(), 'customer/service') ? 'active' : '' ?>">
+                    <a href="/customer/services"
+                        class="<?= str_starts_with(uri_string(), 'customer/service') ? 'active' : '' ?>">
                         <i class="bi bi-grid-3x3-gap"></i>
                         <span>Layanan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/customer/my-requests" class="<?= str_starts_with(uri_string(), 'customer/my-request') || str_starts_with(uri_string(), 'customer/request') ? 'active' : '' ?>">
+                    <a href="/customer/my-requests"
+                        class="<?= str_starts_with(uri_string(), 'customer/my-request') || str_starts_with(uri_string(), 'customer/request') ? 'active' : '' ?>">
                         <i class="bi bi-file-earmark-text"></i>
                         <span>Permintaan Saya</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/customer/notifications" class="<?= uri_string() === 'customer/notifications' ? 'active' : '' ?>">
+                    <a href="/customer/notifications"
+                        class="<?= uri_string() === 'customer/notifications' ? 'active' : '' ?>">
                         <i class="bi bi-bell"></i>
                         <span>Notifikasi</span>
                     </a>
@@ -305,15 +323,16 @@
                 </button>
                 <h4 class="mb-0"><?= $title ?? 'Dashboard' ?></h4>
             </div>
-            
+
             <div class="d-flex align-items-center gap-3">
-                <a href="<?= session()->get('role') === 'admin' ? '/admin/notifications' : '/customer/notifications' ?>" class="notification-badge text-dark">
+                <a href="<?= session()->get('role') === 'admin' ? '/admin/notifications' : '/customer/notifications' ?>"
+                    class="notification-badge text-dark">
                     <i class="bi bi-bell fs-5"></i>
                     <?php if (isset($unread_notif) && $unread_notif > 0): ?>
                         <span class="badge bg-danger"><?= $unread_notif ?></span>
                     <?php endif; ?>
                 </a>
-                
+
                 <div class="dropdown">
                     <div class="user-dropdown" data-bs-toggle="dropdown">
                         <div class="user-avatar">
@@ -327,13 +346,16 @@
                     </div>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="/logout"><i
+                                    class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
                     </ul>
                 </div>
             </div>
         </nav>
-        
+
         <!-- Page Content -->
         <div class="page-content">
             <?php if (session()->getFlashdata('success')): ?>
@@ -343,7 +365,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
-            
+
             <?php if (session()->getFlashdata('error')): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-circle me-2"></i>
@@ -351,7 +373,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
-            
+
             <?php if (session()->getFlashdata('errors')): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-circle me-2"></i>
@@ -363,7 +385,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
-            
+
             <?= $this->renderSection('content') ?>
         </div>
     </main>
@@ -371,12 +393,12 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <?= $this->renderSection('scripts') ?>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const sidebarToggle = document.getElementById('sidebarToggle');
             const sidebar = document.querySelector('.sidebar');
-            
+
             if (sidebarToggle) {
-                sidebarToggle.addEventListener('click', function(e) {
+                sidebarToggle.addEventListener('click', function (e) {
                     e.preventDefault();
                     if (window.innerWidth >= 768) {
                         document.body.classList.toggle('sidebar-closed');
@@ -385,12 +407,12 @@
                     }
                 });
             }
-            
+
             // Close sidebar when clicking outside on mobile
-            document.addEventListener('click', function(e) {
-                if (window.innerWidth < 768 && 
-                    sidebar.classList.contains('show') && 
-                    !sidebar.contains(e.target) && 
+            document.addEventListener('click', function (e) {
+                if (window.innerWidth < 768 &&
+                    sidebar.classList.contains('show') &&
+                    !sidebar.contains(e.target) &&
                     !sidebarToggle.contains(e.target)) {
                     sidebar.classList.remove('show');
                 }
@@ -398,4 +420,5 @@
         });
     </script>
 </body>
+
 </html>

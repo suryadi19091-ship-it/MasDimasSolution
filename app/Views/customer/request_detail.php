@@ -1,129 +1,217 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<?php
-$statusColors = [
-    'pending' => 'warning',
-    'diproses' => 'info',
-    'selesai' => 'success',
-    'menunggu_konfirmasi' => 'primary',
-    'diantar' => 'info',
-    'diambil' => 'success',
-];
-$statusLabels = [
-    'pending' => 'Menunggu Proses',
-    'diproses' => 'Sedang Diproses',
-    'selesai' => 'Telah Selesai',
-    'menunggu_konfirmasi' => 'Konfirmasi Pengambilan',
-    'diantar' => 'Sedang Diantar',
-    'diambil' => 'Sudah Diambil',
-];
-?>
-
 <div class="row">
     <div class="col-lg-8">
         <!-- Request Info -->
         <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="bi bi-file-earmark-text me-2"></i>
-                    Permintaan #<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?>
-                </h5>
-                <span class="badge bg-<?= $statusColors[$request['status']] ?? 'secondary' ?> fs-6">
-                    <?= $statusLabels[$request['status']] ?? $request['status'] ?>
-                </span>
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Permintaan #<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?>
+                    </h5>
+                    <span
+                        class="badge bg-<?= \App\Models\RequestStatusHistoryModel::getStatusColor($request['status']) ?> px-3 py-2">
+                        <?= \App\Models\RequestStatusHistoryModel::getStatusLabel($request['status']) ?>
+                    </span>
+                </div>
             </div>
             <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Layanan</div>
-                    <div class="col-sm-8 fw-semibold"><?= $request['service_name'] ?></div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 text-muted">Tanggal Pengajuan</div>
-                    <div class="col-sm-8"><?= date('d M Y, H:i', strtotime($request['created_at'])) ?></div>
-                </div>
-                <?php if ($request['notes']): ?>
-                    <div class="row mb-3">
-                        <div class="col-sm-4 text-muted">Catatan</div>
-                        <div class="col-sm-8"><?= $request['notes'] ?></div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="text-muted small">Layanan</div>
+                        <div class="fw-semibold"><?= $request['service_name'] ?></div>
                     </div>
-                <?php endif; ?>
-                <?php if ($request['delivery_option']): ?>
-                    <div class="row mb-3">
-                        <div class="col-sm-4 text-muted">Opsi Pengambilan</div>
-                        <div class="col-sm-8">
-                            <span class="badge bg-<?= $request['delivery_option'] === 'antar' ? 'info' : 'success' ?>">
-                                <?= $request['delivery_option'] === 'antar' ? 'Diantar ke Alamat' : 'Ambil di Kantor' ?>
-                            </span>
+                    <div class="col-sm-6">
+                        <div class="text-muted small">No. Polisi</div>
+                        <div class="fw-semibold text-primary"><?= $request['no_polisi'] ?? '-' ?></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small">Tanggal Pengajuan</div>
+                        <div class="fw-semibold"><?= date('d M Y, H:i', strtotime($request['created_at'])) ?></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted small">Metode Pembayaran</div>
+                        <div class="fw-semibold">
+                            <?= $request['payment_method'] ? strtoupper($request['payment_method']) : '-' ?></div>
+                    </div>
+                    <?php if ($request['total_amount']): ?>
+                        <div class="col-sm-6">
+                            <div class="text-muted small">Total Biaya</div>
+                            <div class="fw-semibold text-primary fs-5">Rp
+                                <?= number_format($request['total_amount'], 0, ',', '.') ?></div>
                         </div>
-                    </div>
-                    <?php if ($request['delivery_option'] === 'antar' && $request['delivery_address']): ?>
-                        <div class="row mb-3">
-                            <div class="col-sm-4 text-muted">Alamat Pengiriman</div>
-                            <div class="col-sm-8"><?= $request['delivery_address'] ?></div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small">Status Pembayaran</div>
+                            <div class="fw-semibold">
+                                <?php
+                                $paymentLabels = ['unpaid' => 'Belum Bayar', 'pending' => 'Menunggu Konfirmasi', 'confirmed' => 'Dikonfirmasi'];
+                                $paymentColors = ['unpaid' => 'danger', 'pending' => 'warning', 'confirmed' => 'success'];
+                                $ps = $request['payment_status'] ?? 'unpaid';
+                                ?>
+                                <span
+                                    class="badge bg-<?= $paymentColors[$ps] ?? 'secondary' ?>"><?= $paymentLabels[$ps] ?? $ps ?></span>
+                            </div>
                         </div>
                     <?php endif; ?>
+                </div>
+
+                <?php if ($request['notes']): ?>
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <div class="text-muted small mb-1">Catatan</div>
+                        <div><?= $request['notes'] ?></div>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
-        
-        <!-- Delivery Option (if status is selesai and no delivery option yet) -->
-        <?php if ($request['status'] === 'selesai' && !$request['delivery_option']): ?>
-            <div class="card border-0 shadow-sm mb-4 border-primary" style="border-left: 4px solid #2563eb !important;">
-                <div class="card-header bg-primary text-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-question-circle me-2"></i>Pilih Opsi Pengambilan Dokumen</h5>
+
+        <!-- 3-Step Process Tracking -->
+        <?php if (in_array($request['status'], ['masuk_birojasa', 'masuk_samsat', 'selesai_pengurusan', 'cabut_berkas', 'masuk_samsat_tujuan', 'selesai', 'menunggu_konfirmasi', 'diantar', 'diambil'])): ?>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>Status Proses</h5>
                 </div>
                 <div class="card-body">
-                    <p>Dokumen Anda telah selesai diproses. Silakan pilih bagaimana Anda ingin menerima dokumen:</p>
-                    
+                    <?php
+                    $category = $request['service_category'] ?? 'perpanjangan';
+                    $steps = \App\Models\ServiceRequestModel::getProcessSteps($category);
+                    $currentStatus = $request['status'];
+                    $stepKeys = array_keys($steps);
+                    $currentIndex = array_search($currentStatus, $stepKeys);
+                    if ($currentIndex === false) {
+                        // Already past process steps
+                        $currentIndex = count($stepKeys);
+                    }
+                    ?>
+                    <div class="process-track">
+                        <?php $i = 0;
+                        foreach ($steps as $stepKey => $stepLabel): ?>
+                            <?php
+                            $isCompleted = ($currentIndex > $i) || in_array($currentStatus, ['selesai', 'menunggu_konfirmasi', 'diantar', 'diambil']);
+                            $isActive = ($currentIndex === $i);
+                            $stepClass = $isCompleted ? 'completed' : ($isActive ? 'active' : '');
+
+                            // Find photo proof from history
+                            $stepPhoto = null;
+                            $stepNotes = null;
+                            if (!empty($request['status_history'])) {
+                                foreach ($request['status_history'] as $h) {
+                                    if ($h['status'] === $stepKey) {
+                                        $stepPhoto = $h['photo_proof'] ?? null;
+                                        $stepNotes = $h['notes'] ?? null;
+                                        break;
+                                    }
+                                }
+                            }
+                            ?>
+                            <div class="process-step <?= $stepClass ?>">
+                                <div class="process-step-icon">
+                                    <?php if ($isCompleted): ?>
+                                        <i class="bi bi-check-lg"></i>
+                                    <?php else: ?>
+                                        <?= $i + 1 ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="process-step-content">
+                                    <div class="fw-semibold"><?= $stepLabel ?></div>
+                                    <?php if ($stepNotes): ?>
+                                        <div class="text-muted small"><?= $stepNotes ?></div>
+                                    <?php endif; ?>
+                                    <?php if ($stepPhoto): ?>
+                                        <div class="mt-2">
+                                            <img src="<?= base_url('writable/' . $stepPhoto) ?>" alt="Bukti Proses"
+                                                class="img-fluid rounded" style="max-height: 150px; cursor: pointer;"
+                                                onclick="window.open('<?= base_url('writable/' . $stepPhoto) ?>', '_blank')">
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php $i++; endforeach; ?>
+
+                        <!-- Final step: Selesai -->
+                        <div
+                            class="process-step <?= in_array($currentStatus, ['selesai', 'menunggu_konfirmasi', 'diantar', 'diambil']) ? 'completed' : '' ?>">
+                            <div class="process-step-icon">
+                                <?php if (in_array($currentStatus, ['selesai', 'menunggu_konfirmasi', 'diantar', 'diambil'])): ?>
+                                    <i class="bi bi-check-lg"></i>
+                                <?php else: ?>
+                                    <i class="bi bi-flag"></i>
+                                <?php endif; ?>
+                            </div>
+                            <div class="process-step-content">
+                                <div class="fw-semibold">Selesai</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Delivery Selection (when completed) -->
+        <?php if (in_array($request['status'], ['selesai_pengurusan', 'masuk_samsat_tujuan', 'selesai']) && empty($request['delivery_option'])): ?>
+            <div class="card border-0 shadow-sm mb-4 border-start border-4 border-success">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Pilih Pengambilan Dokumen</h5>
+                </div>
+                <div class="card-body">
                     <form action="/customer/request/<?= $request['id'] ?>/delivery" method="POST">
                         <?= csrf_field() ?>
-                        
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="delivery_option" id="ambil" value="ambil" checked>
-                            <label class="form-check-label" for="ambil">
-                                <strong>Ambil di Kantor</strong><br>
-                                <small class="text-muted">Ambil dokumen langsung di kantor Mas Dimas Solutions</small>
-                            </label>
+                        <div class="mb-3">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="delivery_option" id="ambil" value="ambil"
+                                    checked onchange="toggleAddress()">
+                                <label class="form-check-label fw-semibold" for="ambil">
+                                    <i class="bi bi-building me-1"></i>Ambil di Kantor
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="delivery_option" id="antar" value="antar"
+                                    onchange="toggleAddress()">
+                                <label class="form-check-label fw-semibold" for="antar">
+                                    <i class="bi bi-truck me-1"></i>Antar ke Alamat
+                                </label>
+                            </div>
                         </div>
-                        
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="delivery_option" id="antar" value="antar">
-                            <label class="form-check-label" for="antar">
-                                <strong>Antar ke Alamat</strong><br>
-                                <small class="text-muted">Dokumen akan dikirim ke alamat Anda via kurir</small>
-                            </label>
+                        <div class="mb-3" id="addressField" style="display: none;">
+                            <label class="form-label">Alamat Pengantaran</label>
+                            <textarea class="form-control" name="delivery_address" rows="3"
+                                placeholder="Masukkan alamat lengkap..."></textarea>
                         </div>
-                        
-                        <div id="addressField" class="mb-3" style="display: none;">
-                            <label for="delivery_address" class="form-label">Alamat Pengiriman</label>
-                            <textarea class="form-control" id="delivery_address" name="delivery_address" rows="3" placeholder="Masukkan alamat lengkap..."><?= $request['customer_address'] ?></textarea>
-                        </div>
-                        
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Konfirmasi Pilihan
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-check-circle me-2"></i>Konfirmasi Pengambilan
                         </button>
                     </form>
                 </div>
             </div>
         <?php endif; ?>
-        
+
         <!-- Documents -->
         <?php if (!empty($request['documents'])): ?>
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-paperclip me-2"></i>Dokumen Terlampir</h5>
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-zip me-2"></i>Dokumen Terupload</h5>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <?php foreach ($request['documents'] as $doc): ?>
-                            <div class="col-md-6">
-                                <div class="d-flex align-items-center p-3 bg-light rounded">
-                                    <i class="bi bi-file-earmark text-primary fs-3 me-3"></i>
-                                    <div class="flex-grow-1">
-                                        <div class="fw-semibold"><?= $doc['original_name'] ?></div>
-                                        <small class="text-muted"><?= date('d M Y', strtotime($doc['uploaded_at'])) ?></small>
-                                    </div>
+                            <div class="col-md-4">
+                                <div class="p-3 bg-light rounded text-center">
+                                    <?php
+                                    $docTypeLabels = [
+                                        'stnk_belakang' => 'STNK Belakang',
+                                        'ktp' => 'KTP',
+                                        'bpkb' => 'BPKB',
+                                    ];
+                                    ?>
+                                    <?php if (strpos($doc['file_type'] ?? '', 'image') !== false): ?>
+                                        <img src="<?= base_url('writable/' . $doc['file_path']) ?>" alt="Dokumen"
+                                            class="img-fluid rounded mb-2" style="max-height: 120px;">
+                                    <?php else: ?>
+                                        <i class="bi bi-file-earmark text-primary" style="font-size: 3rem;"></i>
+                                    <?php endif; ?>
+                                    <div class="small fw-semibold">
+                                        <?= $docTypeLabels[$doc['doc_type'] ?? ''] ?? $doc['original_name'] ?></div>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -131,41 +219,69 @@ $statusLabels = [
                 </div>
             </div>
         <?php endif; ?>
-        
+
+        <!-- STNK Front Photo -->
+        <?php if ($request['stnk_front_photo']): ?>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-image me-2"></i>STNK Tampak Depan</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="<?= base_url('writable/' . $request['stnk_front_photo']) ?>" alt="STNK Depan"
+                        class="img-fluid rounded" style="max-height: 300px;">
+                </div>
+            </div>
+        <?php endif; ?>
+
         <!-- Status History -->
         <?php if (!empty($request['status_history'])): ?>
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
                     <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Riwayat Status</h5>
                 </div>
-                <div class="card-body">
-                    <div class="timeline">
-                        <?php foreach ($request['status_history'] as $history): ?>
-                            <div class="timeline-item">
-                                <div class="timeline-marker bg-<?= $statusColors[$history['status']] ?? 'secondary' ?>"></div>
-                                <div class="timeline-content">
-                                    <div class="d-flex justify-content-between">
-                                        <strong><?= $statusLabels[$history['status']] ?? $history['status'] ?></strong>
-                                        <small class="text-muted"><?= date('d M Y, H:i', strtotime($history['created_at'])) ?></small>
-                                    </div>
-                                    <?php if ($history['notes']): ?>
-                                        <p class="text-muted mb-0 mt-1"><?= $history['notes'] ?></p>
-                                    <?php endif; ?>
-                                    <small class="text-muted">oleh <?= $history['changed_by_name'] ?></small>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>Status</th>
+                                    <th>Catatan</th>
+                                    <th>Oleh</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($request['status_history'] as $history): ?>
+                                    <tr>
+                                        <td class="text-muted small"><?= date('d M Y H:i', strtotime($history['created_at'])) ?>
+                                        </td>
+                                        <td>
+                                            <span
+                                                class="badge bg-<?= \App\Models\RequestStatusHistoryModel::getStatusColor($history['status']) ?>">
+                                                <?= \App\Models\RequestStatusHistoryModel::getStatusLabel($history['status']) ?>
+                                            </span>
+                                        </td>
+                                        <td class="small"><?= $history['notes'] ?? '-' ?></td>
+                                        <td class="small"><?= $history['changed_by_name'] ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         <?php endif; ?>
     </div>
-    
+
+    <!-- Right Sidebar -->
     <div class="col-lg-4">
         <!-- Actions -->
         <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Tindakan</h5>
+            </div>
             <div class="card-body">
-                <a href="/customer/chat/<?= $request['id'] ?>" class="btn btn-primary w-100 mb-2">
+                <a href="/customer/chat/<?= $request['id'] ?>" class="btn btn-outline-primary w-100 mb-2">
                     <i class="bi bi-chat-dots me-2"></i>Chat dengan Admin
                 </a>
                 <a href="/customer/my-requests" class="btn btn-outline-secondary w-100">
@@ -173,22 +289,16 @@ $statusLabels = [
                 </a>
             </div>
         </div>
-        
-        <!-- Change Service (only if pending) -->
-        <?php if ($request['status'] === 'pending'): ?>
-            <div class="card border-0 shadow-sm">
+
+        <!-- Payment Info -->
+        <?php if ($request['payment_proof']): ?>
+            <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Ganti Layanan</h6>
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Bukti Pembayaran</h5>
                 </div>
-                <div class="card-body">
-                    <form action="/customer/request/<?= $request['id'] ?>/change-service" method="POST">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="service_id" id="change_service_id">
-                        <p class="text-muted small">Anda dapat mengubah layanan selama status masih menunggu proses.</p>
-                        <button type="button" class="btn btn-outline-warning w-100" data-bs-toggle="modal" data-bs-target="#changeServiceModal">
-                            <i class="bi bi-arrow-repeat me-2"></i>Ganti Layanan
-                        </button>
-                    </form>
+                <div class="card-body text-center">
+                    <img src="<?= base_url('writable/' . $request['payment_proof']) ?>" alt="Bukti Bayar"
+                        class="img-fluid rounded" style="max-height: 300px;">
                 </div>
             </div>
         <?php endif; ?>
@@ -196,52 +306,79 @@ $statusLabels = [
 </div>
 
 <style>
-    .timeline {
+    .process-track {
         position: relative;
-        padding-left: 30px;
     }
-    
-    .timeline-item {
+
+    .process-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem 0;
         position: relative;
-        padding-bottom: 1.5rem;
-        border-left: 2px solid #e2e8f0;
-        padding-left: 20px;
-        margin-left: 8px;
     }
-    
-    .timeline-item:last-child {
-        border-left: 2px solid transparent;
-        padding-bottom: 0;
-    }
-    
-    .timeline-marker {
+
+    .process-step:not(:last-child)::after {
+        content: '';
         position: absolute;
-        left: -9px;
-        top: 0;
-        width: 16px;
-        height: 16px;
+        left: 19px;
+        top: 55px;
+        bottom: 0;
+        width: 2px;
+        background: #e2e8f0;
+    }
+
+    .process-step.completed:not(:last-child)::after {
+        background: #22c55e;
+    }
+
+    .process-step-icon {
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
-        border: 3px solid white;
-        box-shadow: 0 0 0 2px #e2e8f0;
+        background: #e2e8f0;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .process-step.active .process-step-icon {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .process-step.completed .process-step-icon {
+        background: #22c55e;
+        color: white;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        50% {
+            box-shadow: 0 4px 25px rgba(37, 99, 235, 0.6);
+        }
     }
 </style>
-
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script>
-    // Toggle address field based on delivery option
-    document.querySelectorAll('input[name="delivery_option"]').forEach(function(radio) {
-        radio.addEventListener('change', function() {
-            const addressField = document.getElementById('addressField');
-            if (this.value === 'antar') {
-                addressField.style.display = 'block';
-                document.getElementById('delivery_address').required = true;
-            } else {
-                addressField.style.display = 'none';
-                document.getElementById('delivery_address').required = false;
-            }
-        });
-    });
+    function toggleAddress() {
+        const antar = document.getElementById('antar');
+        const addressField = document.getElementById('addressField');
+        if (addressField) {
+            addressField.style.display = antar.checked ? 'block' : 'none';
+        }
+    }
 </script>
 <?= $this->endSection() ?>

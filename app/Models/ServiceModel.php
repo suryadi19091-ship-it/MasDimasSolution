@@ -6,26 +6,26 @@ use CodeIgniter\Model;
 
 class ServiceModel extends Model
 {
-    protected $table            = 'services';
-    protected $primaryKey       = 'id';
+    protected $table = 'services';
+    protected $primaryKey = 'id';
     protected $useAutoIncrement = true;
-    protected $returnType       = 'array';
-    protected $useSoftDeletes   = false;
-    protected $protectFields    = true;
-    protected $allowedFields    = ['name', 'description', 'price', 'icon', 'is_active'];
+    protected $returnType = 'array';
+    protected $useSoftDeletes = false;
+    protected $protectFields = true;
+    protected $allowedFields = ['name', 'description', 'price', 'icon', 'is_active', 'service_category'];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
     // Dates
     protected $useTimestamps = true;
-    protected $dateFormat    = 'datetime';
-    protected $createdField  = 'created_at';
-    protected $updatedField  = 'updated_at';
+    protected $dateFormat = 'datetime';
+    protected $createdField = 'created_at';
+    protected $updatedField = 'updated_at';
 
     // Validation
     protected $validationRules = [
-        'name'  => 'required|min_length[3]|max_length[100]',
+        'name' => 'required|min_length[3]|max_length[100]',
         'price' => 'permit_empty|decimal',
     ];
     protected $skipValidation = false;

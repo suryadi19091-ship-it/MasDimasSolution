@@ -15,10 +15,24 @@ $routes->post('/register', 'AuthController::attemptRegister');
 $routes->get('/logout', 'AuthController::logout');
 
 // Customer routes (protected)
-$routes->group('customer', ['filter' => 'customer'], function($routes) {
+$routes->group('customer', ['filter' => 'customer'], function ($routes) {
     $routes->get('dashboard', 'CustomerController::dashboard');
     $routes->get('services', 'CustomerController::services');
     $routes->get('service/(:num)', 'CustomerController::serviceDetail/$1');
+
+    // New multi-step flow
+    $routes->post('request/submit-initial', 'CustomerController::submitInitial');
+    $routes->get('request/(:num)/waiting', 'CustomerController::waitingEstimate/$1');
+    $routes->get('request/(:num)/confirm', 'CustomerController::confirmEstimate/$1');
+    $routes->post('request/(:num)/approve', 'CustomerController::approveEstimate/$1');
+    $routes->post('request/(:num)/cancel', 'CustomerController::cancelRequest/$1');
+    $routes->get('request/(:num)/payment', 'CustomerController::selectPayment/$1');
+    $routes->get('request/(:num)/payment-page', 'CustomerController::paymentPage/$1');
+    $routes->post('request/(:num)/payment', 'CustomerController::submitPayment/$1');
+    $routes->get('request/(:num)/upload-docs', 'CustomerController::uploadRemainingDocs/$1');
+    $routes->post('request/(:num)/upload-docs', 'CustomerController::submitRemainingDocs/$1');
+
+    // Legacy
     $routes->post('request/submit', 'CustomerController::submitRequest');
     $routes->post('document/upload', 'CustomerController::uploadDocument');
     $routes->get('my-requests', 'CustomerController::myRequests');
@@ -31,11 +45,17 @@ $routes->group('customer', ['filter' => 'customer'], function($routes) {
 });
 
 // Admin routes (protected)
-$routes->group('admin', ['filter' => 'admin'], function($routes) {
+$routes->group('admin', ['filter' => 'admin'], function ($routes) {
     $routes->get('dashboard', 'AdminController::dashboard');
     $routes->get('requests', 'AdminController::requests');
     $routes->get('request/(:num)', 'AdminController::requestDetail/$1');
     $routes->post('request/(:num)/status', 'AdminController::updateStatus/$1');
+
+    // New admin actions
+    $routes->post('request/(:num)/estimate', 'AdminController::submitEstimate/$1');
+    $routes->post('request/(:num)/confirm-payment', 'AdminController::confirmPayment/$1');
+    $routes->post('request/(:num)/process-status', 'AdminController::updateProcessStatus/$1');
+
     $routes->get('services', 'AdminController::services');
     $routes->get('service/add', 'AdminController::addService');
     $routes->post('service/add', 'AdminController::saveService');
@@ -46,4 +66,8 @@ $routes->group('admin', ['filter' => 'admin'], function($routes) {
     $routes->get('notifications', 'AdminController::notifications');
     $routes->get('chat/(:num)', 'AdminController::chat/$1');
     $routes->post('chat/(:num)/send', 'AdminController::sendMessage/$1');
+
+    // Payment settings
+    $routes->get('payment-settings', 'AdminController::paymentSettings');
+    $routes->post('payment-settings', 'AdminController::savePaymentSettings');
 });
