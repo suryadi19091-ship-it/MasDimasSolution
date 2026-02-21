@@ -1,63 +1,39 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="row g-4">
-    <?php 
-    $icons = [
-        'Perpanjangan Tahunan' => 'bi-calendar-check',
-        'Perpanjangan 5 Tahunan' => 'bi-calendar2-range',
-        'Balik Nama' => 'bi-person-lines-fill',
-        'Mutasi Kendaraan' => 'bi-arrow-left-right',
-    ];
+<div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+    <?php
+    $icons = ['bi-calendar-check', 'bi-calendar2-range', 'bi-person-lines-fill', 'bi-arrow-left-right'];
+    $colors = ['from-blue-500 to-blue-600', 'from-emerald-500 to-emerald-600', 'from-purple-500 to-purple-600', 'from-orange-500 to-orange-600'];
     ?>
     <?php if (!empty($services)): ?>
-        <?php foreach ($services as $service): ?>
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="service-icon me-3">
-                                <i class="bi <?= $service['icon'] ?? ($icons[$service['name']] ?? 'bi-file-earmark-text') ?>"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-0"><?= $service['name'] ?></h5>
-                                <?php if ($service['price'] > 0): ?>
-                                    <span class="text-primary fw-semibold">Rp <?= number_format($service['price'], 0, ',', '.') ?></span>
-                                <?php endif; ?>
-                            </div>
+        <?php foreach ($services as $i => $service): ?>
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
+                <div class="p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div
+                            class="w-12 h-12 bg-gradient-to-br <?= $colors[$i % 4] ?> rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="bi <?= $service['icon'] ?? $icons[$i % 4] ?> text-white text-lg"></i>
                         </div>
-                        <p class="text-muted mb-3"><?= $service['description'] ?? 'Layanan pengurusan dokumen kendaraan.' ?></p>
-                        <a href="/customer/service/<?= $service['id'] ?>" class="btn btn-primary w-100">
-                            <i class="bi bi-arrow-right-circle me-2"></i>Pilih Layanan
-                        </a>
+                        <h6 class="font-semibold text-slate-800 text-sm"><?= $service['name'] ?></h6>
                     </div>
+                    <p class="text-slate-500 text-xs mb-3 line-clamp-2">
+                        <?= $service['description'] ?? 'Layanan pengurusan dokumen kendaraan.' ?></p>
+                    <?php if ($service['price'] > 0): ?>
+                        <p class="text-primary font-bold text-sm mb-3">Rp <?= number_format($service['price'], 0, ',', '.') ?></p>
+                    <?php endif; ?>
+                    <a href="/customer/service/<?= $service['id'] ?>"
+                        class="block text-center bg-primary hover:bg-primary-dark text-white text-sm font-medium py-2 rounded-lg transition-colors">
+                        Ajukan <i class="bi bi-arrow-right ml-1"></i>
+                    </a>
                 </div>
             </div>
         <?php endforeach; ?>
     <?php else: ?>
-        <div class="col-12">
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle me-2"></i>
-                Belum ada layanan tersedia.
-            </div>
+        <div class="col-span-full text-center py-10">
+            <i class="bi bi-grid text-slate-300 text-5xl"></i>
+            <h6 class="mt-3 text-slate-500">Belum ada layanan tersedia</h6>
         </div>
     <?php endif; ?>
 </div>
-
-<style>
-    .service-icon {
-        width: 50px;
-        height: 50px;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border-radius: 0.75rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    
-    .service-icon i {
-        font-size: 1.5rem;
-        color: white;
-    }
-</style>
 <?= $this->endSection() ?>

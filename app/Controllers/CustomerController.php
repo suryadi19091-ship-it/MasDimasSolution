@@ -565,7 +565,7 @@ class CustomerController extends BaseController
      */
     public function chat($requestId)
     {
-        $request = $this->serviceRequestModel->find($requestId);
+        $request = $this->serviceRequestModel->getWithDetails($requestId);
 
         if (!$request || $request['user_id'] != session()->get('user_id')) {
             return redirect()->to('/customer/my-requests')->with('error', 'Permintaan tidak ditemukan.');
@@ -599,7 +599,15 @@ class CustomerController extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Pesan tidak boleh kosong.']);
         }
 
-        $messageId = $this->chatMessageModel->sendMessage($requestId, session()->get('user_id'), $message);
+        $attachmentPath = null;
+        $file = $this->request->getFile('attachment');
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            $newName = $file->getRandomName();
+            $file->move(WRITEPATH . 'uploads/chat', $newName);
+            $attachmentPath = 'uploads/chat/' . $newName;
+        }
+
+        $messageId = $this->chatMessageModel->sendMessage($requestId, session()->get('user_id'), $message, $attachmentPath);
 
         return $this->response->setJSON(['success' => true, 'message_id' => $messageId]);
     }

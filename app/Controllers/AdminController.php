@@ -422,7 +422,15 @@ class AdminController extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Pesan tidak boleh kosong.']);
         }
 
-        $messageId = $this->chatMessageModel->sendMessage($requestId, session()->get('user_id'), $message);
+        $attachmentPath = null;
+        $file = $this->request->getFile('attachment');
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            $newName = $file->getRandomName();
+            $file->move(WRITEPATH . 'uploads/chat', $newName);
+            $attachmentPath = 'uploads/chat/' . $newName;
+        }
+
+        $messageId = $this->chatMessageModel->sendMessage($requestId, session()->get('user_id'), $message, $attachmentPath);
 
         return $this->response->setJSON(['success' => true, 'message_id' => $messageId]);
     }
@@ -442,34 +450,59 @@ class AdminController extends BaseController
     }
 
     /**
-     * Save payment settings
+     * Save QRIS Image
      */
-    public function savePaymentSettings()
+    public function saveQris()
     {
-        // Handle QRIS image upload
         $qrisFile = $this->request->getFile('qris_image');
         if ($qrisFile && $qrisFile->isValid() && !$qrisFile->hasMoved()) {
             $qrisName = $qrisFile->getRandomName();
             $qrisFile->move(WRITEPATH . 'uploads/settings', $qrisName);
             $this->paymentSettingModel->setQrisImage('uploads/settings/' . $qrisName);
+            return redirect()->to('/admin/payment-settings')->with('success', 'QRIS berhasil diperbarui.');
+        }
+        return redirect()->to('/admin/payment-settings')->with('error', 'Gagal memproses gambar QRIS.');
+    }
+
+    /**
+     * Add bank account
+     */
+    public function addBankAccount()
+    {
+        $bankAccounts = $this->paymentSettingModel->getBankAccounts();
+
+        $bank = $this->request->getPost('bank');
+        $accountNumber = $this->request->getPost('account_number');
+        $accountName = $this->request->getPost('account_name');
+
+        if (!empty($bank) && !empty($accountNumber)) {
+            $bankAccounts[] = [
+                'bank' => $bank,
+                'account_number' => $accountNumber,
+                'account_name' => $accountName ?? '',
+            ];
+            $this->paymentSettingModel->setBankAccounts($bankAccounts);
+            return redirect()->to('/admin/payment-settings')->with('success', 'Rekening bank berhasil ditambahkan.');
         }
 
-        // Handle bank accounts
-        $bankAccounts = $this->request->getPost('bank_accounts');
-        if ($bankAccounts) {
-            $accounts = [];
-            foreach ($bankAccounts as $acc) {
-                if (!empty($acc['bank']) && !empty($acc['account_number'])) {
-                    $accounts[] = [
-                        'bank' => $acc['bank'],
-                        'account_number' => $acc['account_number'],
-                        'account_name' => $acc['account_name'] ?? '',
-                    ];
-                }
-            }
-            $this->paymentSettingModel->setBankAccounts($accounts);
+        return redirect()->to('/admin/payment-settings')->with('error', 'Data rekening tidak lengkap.');
+    }
+
+    /**
+     * Delete bank account
+     */
+    public function deleteBankAccount($index)
+    {
+        $bankAccounts = $this->paymentSettingModel->getBankAccounts();
+
+        if (isset($bankAccounts[$index])) {
+            unset($bankAccounts[$index]);
+            // Re-index array
+            $bankAccounts = array_values($bankAccounts);
+            $this->paymentSettingModel->setBankAccounts($bankAccounts);
+            return redirect()->to('/admin/payment-settings')->with('success', 'Rekening bank berhasil dihapus.');
         }
 
-        return redirect()->to('/admin/payment-settings')->with('success', 'Pengaturan pembayaran berhasil disimpan.');
+        return redirect()->to('/admin/payment-settings')->with('error', 'Rekening tidak ditemukan.');
     }
 }

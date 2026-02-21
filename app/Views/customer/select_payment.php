@@ -1,214 +1,94 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <!-- Progress Steps -->
-        <div class="step-progress mb-4">
-            <div class="step-progress-item completed">
-                <div class="step-circle"><i class="bi bi-check"></i></div>
-                <span>Data Kendaraan</span>
-            </div>
-            <div class="step-progress-line completed"></div>
-            <div class="step-progress-item completed">
-                <div class="step-circle"><i class="bi bi-check"></i></div>
-                <span>Estimasi Biaya</span>
-            </div>
-            <div class="step-progress-line completed"></div>
-            <div class="step-progress-item active">
-                <div class="step-circle">3</div>
-                <span>Pembayaran</span>
-            </div>
-            <div class="step-progress-line"></div>
-            <div class="step-progress-item">
-                <div class="step-circle">4</div>
-                <span>Dokumen</span>
-            </div>
+<div class="max-w-2xl mx-auto">
+    <!-- Step Progress -->
+    <div class="flex items-center justify-center py-4 mb-4">
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm">
+                <i class="bi bi-check"></i></div><span class="text-xs text-primary font-semibold">Data Kendaraan</span>
         </div>
-
-        <!-- Billing Summary -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Ringkasan Biaya</h5>
-            </div>
-            <div class="card-body">
-                <div class="row mb-2">
-                    <div class="col text-muted">Permintaan</div>
-                    <div class="col-auto fw-semibold">#
-                        <?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?> -
-                        <?= $request['service_name'] ?>
-                    </div>
-                </div>
-                <div class="row mb-2">
-                    <div class="col text-muted">No. Polisi</div>
-                    <div class="col-auto fw-semibold">
-                        <?= $request['no_polisi'] ?>
-                    </div>
-                </div>
-                <hr>
-                <div class="row mb-1">
-                    <div class="col text-muted">Perkiraan Pajak</div>
-                    <div class="col-auto">Rp
-                        <?= number_format($request['estimated_tax'], 0, ',', '.') ?>
-                    </div>
-                </div>
-                <div class="row mb-1">
-                    <div class="col text-muted">Biaya Jasa</div>
-                    <div class="col-auto">Rp
-                        <?= number_format($request['service_fee'], 0, ',', '.') ?>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="col fw-bold fs-5">Total Pembayaran</div>
-                    <div class="col-auto fw-bold fs-5 text-primary">Rp
-                        <?= number_format($request['total_amount'], 0, ',', '.') ?>
-                    </div>
-                </div>
-            </div>
+        <div class="w-12 h-0.5 bg-green-500 mx-2 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm">
+                <i class="bi bi-check"></i></div><span class="text-xs text-primary font-semibold">Estimasi Biaya</span>
         </div>
-
-        <!-- Payment Method Selection -->
-        <h5 class="mb-3"><i class="bi bi-credit-card me-2"></i>Pilih Metode Pembayaran</h5>
-        <div class="row g-3">
-            <!-- QRIS -->
-            <div class="col-md-4">
-                <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=qris" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm payment-card h-100">
-                        <div class="card-body text-center p-4">
-                            <div class="payment-icon mb-3">
-                                <i class="bi bi-qr-code-scan"></i>
-                            </div>
-                            <h6 class="mb-1">QRIS</h6>
-                            <p class="text-muted small mb-0">Scan QR Code</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Transfer -->
-            <div class="col-md-4">
-                <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=transfer"
-                    class="text-decoration-none">
-                    <div class="card border-0 shadow-sm payment-card h-100">
-                        <div class="card-body text-center p-4">
-                            <div class="payment-icon mb-3">
-                                <i class="bi bi-bank"></i>
-                            </div>
-                            <h6 class="mb-1">Transfer Bank</h6>
-                            <p class="text-muted small mb-0">Transfer ke rekening</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Cash -->
-            <div class="col-md-4">
-                <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=cash" class="text-decoration-none">
-                    <div class="card border-0 shadow-sm payment-card h-100">
-                        <div class="card-body text-center p-4">
-                            <div class="payment-icon mb-3">
-                                <i class="bi bi-cash-stack"></i>
-                            </div>
-                            <h6 class="mb-1">Cash</h6>
-                            <p class="text-muted small mb-0">Bayar di kantor</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
+        <div class="w-12 h-0.5 bg-green-500 mx-2 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-dark text-white flex items-center justify-center font-semibold text-sm shadow-lg">
+                3</div><span class="text-xs text-primary font-semibold">Pembayaran</span>
+        </div>
+        <div class="w-12 h-0.5 bg-slate-200 mx-2 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center font-semibold text-sm">
+                4</div><span class="text-xs text-slate-400">Dokumen</span>
         </div>
     </div>
+
+    <!-- Billing Summary -->
+    <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100">
+            <h5 class="font-semibold text-sm m-0"><i class="bi bi-receipt mr-2"></i>Ringkasan Biaya</h5>
+        </div>
+        <div class="p-5 space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-slate-400">Permintaan</span><span
+                    class="font-semibold">#<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?> -
+                    <?= $request['service_name'] ?></span></div>
+            <div class="flex justify-between"><span class="text-slate-400">No. Polisi</span><span
+                    class="font-semibold"><?= $request['no_polisi'] ?></span></div>
+            <hr class="border-slate-200">
+            <div class="flex justify-between"><span class="text-slate-400">Perkiraan Pajak</span><span>Rp
+                    <?= number_format($request['estimated_tax'], 0, ',', '.') ?></span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Biaya Jasa</span><span>Rp
+                    <?= number_format($request['service_fee'], 0, ',', '.') ?></span></div>
+            <hr class="border-slate-200">
+            <div class="flex justify-between"><span class="font-bold text-lg">Total</span><span
+                    class="font-bold text-lg text-primary">Rp
+                    <?= number_format($request['total_amount'], 0, ',', '.') ?></span></div>
+        </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <h5 class="text-base font-semibold text-slate-800 mb-3"><i class="bi bi-credit-card mr-2"></i>Pilih Metode
+        Pembayaran</h5>
+    <div class="grid grid-cols-3 gap-3">
+        <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=qris" class="no-underline group">
+            <div
+                class="bg-white rounded-xl shadow-sm p-5 text-center hover:-translate-y-1 hover:shadow-lg hover:border-primary border-2 border-transparent transition-all h-full">
+                <div
+                    class="w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="bi bi-qr-code-scan text-white text-xl"></i>
+                </div>
+                <h6 class="font-semibold text-slate-800 text-sm mb-1">QRIS</h6>
+                <p class="text-slate-400 text-xs m-0">Scan QR Code</p>
+            </div>
+        </a>
+        <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=transfer" class="no-underline group">
+            <div
+                class="bg-white rounded-xl shadow-sm p-5 text-center hover:-translate-y-1 hover:shadow-lg hover:border-primary border-2 border-transparent transition-all h-full">
+                <div
+                    class="w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="bi bi-bank text-white text-xl"></i>
+                </div>
+                <h6 class="font-semibold text-slate-800 text-sm mb-1">Transfer Bank</h6>
+                <p class="text-slate-400 text-xs m-0">Transfer ke rekening</p>
+            </div>
+        </a>
+        <a href="/customer/request/<?= $request['id'] ?>/payment-page?method=cash" class="no-underline group">
+            <div
+                class="bg-white rounded-xl shadow-sm p-5 text-center hover:-translate-y-1 hover:shadow-lg hover:border-primary border-2 border-transparent transition-all h-full">
+                <div
+                    class="w-14 h-14 bg-gradient-to-br from-primary to-primary-dark rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i class="bi bi-cash-stack text-white text-xl"></i>
+                </div>
+                <h6 class="font-semibold text-slate-800 text-sm mb-1">Cash</h6>
+                <p class="text-slate-400 text-xs m-0">Bayar di kantor</p>
+            </div>
+        </a>
+    </div>
 </div>
-
-<style>
-    .step-progress {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem 0;
-    }
-
-    .step-progress-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .step-progress-item span {
-        font-size: 0.75rem;
-        color: #94a3b8;
-        font-weight: 500;
-    }
-
-    .step-progress-item.active span,
-    .step-progress-item.completed span {
-        color: #2563eb;
-        font-weight: 600;
-    }
-
-    .step-circle {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: #e2e8f0;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        font-size: 0.875rem;
-    }
-
-    .step-progress-item.active .step-circle {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: white;
-        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
-    }
-
-    .step-progress-item.completed .step-circle {
-        background: #22c55e;
-        color: white;
-    }
-
-    .step-progress-line {
-        width: 60px;
-        height: 2px;
-        background: #e2e8f0;
-        margin: 0 0.5rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .step-progress-line.completed {
-        background: #22c55e;
-    }
-
-    .payment-card {
-        transition: all 0.3s ease;
-        cursor: pointer;
-        border: 2px solid transparent !important;
-    }
-
-    .payment-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
-        border-color: #2563eb !important;
-    }
-
-    .payment-icon {
-        width: 60px;
-        height: 60px;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-    }
-
-    .payment-icon i {
-        font-size: 1.5rem;
-        color: white;
-    }
-</style>
 <?= $this->endSection() ?>

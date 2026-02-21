@@ -2,154 +2,96 @@
 
 <?= $this->section('content') ?>
 <!-- Welcome Banner -->
-<div class="card mb-4 border-0" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white;">
-    <div class="card-body p-4">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h3 class="mb-2">Selamat Datang, <?= session()->get('user_name') ?>! 👋</h3>
-                <p class="mb-0 opacity-75">Pilih layanan yang Anda butuhkan untuk memulai pengajuan.</p>
-            </div>
-            <div class="col-md-4 text-end d-none d-md-block">
-                <i class="bi bi-car-front-fill" style="font-size: 4rem; opacity: 0.3;"></i>
-            </div>
-        </div>
-    </div>
+<div class="bg-gradient-to-r from-primary to-primary-dark rounded-xl p-5 mb-6 text-white">
+    <h4 class="text-lg font-bold mb-1">Selamat Datang, <?= session()->get('user_name') ?>! 👋</h4>
+    <p class="text-white/80 text-sm m-0">Pilih layanan yang Anda butuhkan atau pantau status permintaan Anda.</p>
 </div>
 
 <!-- Services Grid -->
-<h5 class="mb-3"><i class="bi bi-grid-3x3-gap me-2"></i>Pilih Layanan</h5>
-<div class="row g-4 mb-4">
-    <?php 
-    $icons = [
-        'Perpanjangan Tahunan' => 'bi-calendar-check',
-        'Perpanjangan 5 Tahunan' => 'bi-calendar2-range',
-        'Balik Nama' => 'bi-person-lines-fill',
-        'Mutasi Kendaraan' => 'bi-arrow-left-right',
-    ];
-    ?>
-    <?php if (!empty($services)): ?>
-        <?php foreach ($services as $service): ?>
-            <div class="col-md-6 col-lg-3">
-                <a href="/customer/service/<?= $service['id'] ?>" class="text-decoration-none">
-                    <div class="card h-100 border-0 shadow-sm service-card">
-                        <div class="card-body text-center p-4">
-                            <div class="service-icon mb-3">
-                                <i class="bi <?= $service['icon'] ?? ($icons[$service['name']] ?? 'bi-file-earmark-text') ?>"></i>
-                            </div>
-                            <h6 class="mb-2"><?= $service['name'] ?></h6>
-                            <p class="text-muted small mb-0"><?= character_limiter($service['description'] ?? 'Klik untuk info lebih lanjut', 50) ?></p>
-                            <?php if ($service['price'] > 0): ?>
-                                <div class="mt-2 text-primary fw-semibold">Rp <?= number_format($service['price'], 0, ',', '.') ?></div>
-                            <?php endif; ?>
-                        </div>
+<h5 class="text-base font-semibold text-slate-800 mb-3"><i class="bi bi-grid mr-2"></i>Layanan Tersedia</h5>
+<?php
+$icons = ['bi-calendar-check', 'bi-calendar2-range', 'bi-person-lines-fill', 'bi-arrow-left-right'];
+$colors = ['from-blue-500 to-blue-600', 'from-emerald-500 to-emerald-600', 'from-purple-500 to-purple-600', 'from-orange-500 to-orange-600'];
+?>
+<?php if (!empty($services)): ?>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <?php foreach ($services as $i => $service): ?>
+            <a href="/customer/service/<?= $service['id'] ?>" class="no-underline group">
+                <div
+                    class="bg-white rounded-xl shadow-sm p-4 text-center hover:shadow-md hover:-translate-y-1 transition-all h-full">
+                    <div
+                        class="w-14 h-14 bg-gradient-to-br <?= $colors[$i % 4] ?> rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i class="bi <?= $service['icon'] ?? $icons[$i % 4] ?> text-white text-xl"></i>
                     </div>
-                </a>
-            </div>
+                    <h6 class="text-sm font-semibold text-slate-800 group-hover:text-primary transition-colors">
+                        <?= $service['name'] ?></h6>
+                    <?php if ($service['price'] > 0): ?>
+                        <p class="text-xs text-primary font-semibold m-0">Rp <?= number_format($service['price'], 0, ',', '.') ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
+            </a>
         <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+
+<!-- Recent Requests -->
+<h5 class="text-base font-semibold text-slate-800 mb-3"><i class="bi bi-clock-history mr-2"></i>Permintaan Terbaru</h5>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <?php if (!empty($requests)): ?>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">No</th>
+                        <th class="px-4 py-3 text-left font-semibold">Layanan</th>
+                        <th class="px-4 py-3 text-left font-semibold">No. Polisi</th>
+                        <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
+                        <th class="px-4 py-3 text-left font-semibold">Status</th>
+                        <th class="px-4 py-3 text-left font-semibold">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($requests as $req): ?>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 text-slate-500">#<?= str_pad($req['id'], 5, '0', STR_PAD_LEFT) ?></td>
+                            <td class="px-4 py-3 font-medium text-slate-800"><?= $req['service_name'] ?></td>
+                            <td class="px-4 py-3 text-primary font-semibold"><?= $req['no_polisi'] ?></td>
+                            <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
+                                <?= date('d M Y', strtotime($req['created_at'])) ?></td>
+                            <td class="px-4 py-3">
+                                <?php
+                                $statusMap = [
+                                    'menunggu_estimasi' => ['bg-yellow-100 text-yellow-800', 'Menunggu Estimasi'],
+                                    'estimasi_dikirim' => ['bg-blue-100 text-blue-800', 'Estimasi Dikirim'],
+                                    'menunggu_pembayaran' => ['bg-orange-100 text-orange-800', 'Menunggu Bayar'],
+                                    'pembayaran_diverifikasi' => ['bg-cyan-100 text-cyan-800', 'Bayar Diverifikasi'],
+                                    'menunggu_dokumen' => ['bg-purple-100 text-purple-800', 'Menunggu Dokumen'],
+                                    'proses_admin' => ['bg-indigo-100 text-indigo-800', 'Proses Admin'],
+                                    'selesai' => ['bg-green-100 text-green-800', 'Selesai'],
+                                    'ditolak' => ['bg-red-100 text-red-800', 'Ditolak'],
+                                ];
+                                $s = $statusMap[$req['status']] ?? ['bg-slate-100 text-slate-800', $req['status']];
+                                ?>
+                                <span class="text-xs px-2 py-1 rounded-full font-medium <?= $s[0] ?>"><?= $s[1] ?></span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <a href="/customer/request/<?= $req['id'] ?>"
+                                    class="text-primary hover:text-primary-dark text-sm font-medium">
+                                    Detail <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php else: ?>
-        <div class="col-12">
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle me-2"></i>
-                Belum ada layanan tersedia. Silakan hubungi admin.
-            </div>
+        <div class="text-center py-10">
+            <i class="bi bi-inbox text-slate-300 text-5xl"></i>
+            <h6 class="mt-3 text-slate-500 font-medium">Belum Ada Permintaan</h6>
+            <p class="text-slate-400 text-sm">Ajukan permintaan baru melalui menu layanan.</p>
         </div>
     <?php endif; ?>
 </div>
-
-<!-- Recent Requests -->
-<h5 class="mb-3"><i class="bi bi-clock-history me-2"></i>Permintaan Terbaru</h5>
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
-        <?php if (!empty($recent_requests)): ?>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>No. Permintaan</th>
-                            <th>Layanan</th>
-                            <th>Tanggal</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach (array_slice($recent_requests, 0, 5) as $request): ?>
-                            <tr>
-                                <td><strong>#<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?></strong></td>
-                                <td><?= $request['service_name'] ?></td>
-                                <td><?= date('d M Y', strtotime($request['created_at'])) ?></td>
-                                <td>
-                                    <?php
-                                    $statusColors = [
-                                        'pending' => 'warning',
-                                        'diproses' => 'info',
-                                        'selesai' => 'success',
-                                        'menunggu_konfirmasi' => 'primary',
-                                        'diantar' => 'info',
-                                        'diambil' => 'success',
-                                    ];
-                                    $statusLabels = [
-                                        'pending' => 'Menunggu',
-                                        'diproses' => 'Diproses',
-                                        'selesai' => 'Selesai',
-                                        'menunggu_konfirmasi' => 'Konfirmasi',
-                                        'diantar' => 'Diantar',
-                                        'diambil' => 'Diambil',
-                                    ];
-                                    ?>
-                                    <span class="badge bg-<?= $statusColors[$request['status']] ?? 'secondary' ?>">
-                                        <?= $statusLabels[$request['status']] ?? $request['status'] ?>
-                                    </span>
-                                </td>
-                                <td>
-                                    <a href="/customer/request/<?= $request['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-eye"></i> Detail
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php if (count($recent_requests) > 5): ?>
-                <div class="card-footer bg-white text-center">
-                    <a href="/customer/my-requests" class="btn btn-link">Lihat Semua Permintaan</a>
-                </div>
-            <?php endif; ?>
-        <?php else: ?>
-            <div class="text-center py-5">
-                <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
-                <p class="text-muted mt-3">Belum ada permintaan. Pilih layanan di atas untuk memulai.</p>
-            </div>
-        <?php endif; ?>
-    </div>
-</div>
-
-<style>
-    .service-card {
-        transition: all 0.3s ease;
-        cursor: pointer;
-    }
-    
-    .service-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
-    }
-    
-    .service-icon {
-        width: 70px;
-        height: 70px;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-    }
-    
-    .service-icon i {
-        font-size: 2rem;
-        color: white;
-    }
-</style>
 <?= $this->endSection() ?>

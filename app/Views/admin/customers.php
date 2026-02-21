@@ -1,62 +1,53 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
-        <?php if (!empty($customers)): ?>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Nama</th>
-                            <th>Email</th>
-                            <th>No. Telepon</th>
-                            <th>Alamat</th>
-                            <th>Bergabung</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($customers as $customer): ?>
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="user-avatar-sm me-2">
-                                            <?= strtoupper(substr($customer['name'], 0, 1)) ?>
-                                        </div>
-                                        <strong><?= $customer['name'] ?></strong>
-                                    </div>
-                                </td>
-                                <td><?= $customer['email'] ?></td>
-                                <td><?= $customer['phone'] ?: '-' ?></td>
-                                <td><?= character_limiter($customer['address'] ?? '-', 30) ?></td>
-                                <td><?= date('d M Y', strtotime($customer['created_at'])) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php else: ?>
-            <div class="text-center py-5">
-                <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
-                <h5 class="mt-3 text-muted">Belum Ada Pelanggan</h5>
-                <p class="text-muted">Pelanggan yang mendaftar akan muncul di sini.</p>
-            </div>
-        <?php endif; ?>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="px-5 py-3 border-b border-slate-100 flex justify-between items-center">
+        <h5 class="font-semibold text-sm m-0"><i class="bi bi-people mr-2"></i>Daftar Pelanggan</h5>
+        <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium"><?= count($customers) ?>
+            pelanggan</span>
     </div>
+    <?php if (empty($customers)): ?>
+        <div class="text-center py-12"><i class="bi bi-people text-slate-300 text-5xl"></i>
+            <p class="text-slate-400 mt-2 text-sm">Belum ada pelanggan terdaftar.</p>
+        </div>
+    <?php else: ?>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">#</th>
+                        <th class="px-4 py-3 text-left font-semibold">Nama</th>
+                        <th class="px-4 py-3 text-left font-semibold">Email</th>
+                        <th class="px-4 py-3 text-left font-semibold">No. HP</th>
+                        <th class="px-4 py-3 text-left font-semibold">Bergabung</th>
+                        <th class="px-4 py-3 text-left font-semibold">Permintaan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($customers as $i => $c): ?>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 text-slate-400"><?= $i + 1 ?></td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-8 h-8 bg-gradient-to-br from-primary to-primary-dark text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                        <?= strtoupper(substr($c['name'], 0, 1)) ?></div>
+                                    <span class="font-semibold text-slate-800"><?= $c['name'] ?></span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3 text-slate-500"><?= $c['email'] ?></td>
+                            <td class="px-4 py-3"><?= $c['phone'] ?? '-' ?></td>
+                            <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">
+                                <?= date('d M Y', strtotime($c['created_at'])) ?></td>
+                            <td class="px-4 py-3"><span
+                                    class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-medium"><?= $c['request_count'] ?? 0 ?></span>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </div>
-
-<style>
-    .user-avatar-sm {
-        width: 32px;
-        height: 32px;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
-</style>
 <?= $this->endSection() ?>

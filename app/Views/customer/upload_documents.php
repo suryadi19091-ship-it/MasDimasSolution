@@ -1,190 +1,106 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <!-- Progress Steps -->
-        <div class="step-progress mb-4">
-            <div class="step-progress-item completed">
-                <div class="step-circle"><i class="bi bi-check"></i></div>
-                <span>Data Kendaraan</span>
-            </div>
-            <div class="step-progress-line completed"></div>
-            <div class="step-progress-item completed">
-                <div class="step-circle"><i class="bi bi-check"></i></div>
-                <span>Estimasi Biaya</span>
-            </div>
-            <div class="step-progress-line completed"></div>
-            <div class="step-progress-item completed">
-                <div class="step-circle"><i class="bi bi-check"></i></div>
-                <span>Pembayaran</span>
-            </div>
-            <div class="step-progress-line completed"></div>
-            <div class="step-progress-item active">
-                <div class="step-circle">4</div>
-                <span>Dokumen</span>
-            </div>
+<div class="max-w-2xl mx-auto">
+    <!-- Step Progress -->
+    <div class="flex items-center justify-center py-4 mb-4">
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm">
+                <i class="bi bi-check"></i></div><span class="text-xs text-primary font-semibold">Data</span>
         </div>
-
-        <!-- Info -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0">
-                    <i class="bi bi-file-earmark-text me-2"></i>
-                    Permintaan #
-                    <?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?> —
-                    <?= $request['service_name'] ?>
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="alert alert-info mb-0">
-                    <i class="bi bi-info-circle me-2"></i>
-                    Silakan upload dokumen-dokumen berikut untuk melengkapi pengajuan Anda.
-                </div>
-            </div>
+        <div class="w-10 h-0.5 bg-green-500 mx-1 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm">
+                <i class="bi bi-check"></i></div><span class="text-xs text-primary font-semibold">Estimasi</span>
         </div>
+        <div class="w-10 h-0.5 bg-green-500 mx-1 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm">
+                <i class="bi bi-check"></i></div><span class="text-xs text-primary font-semibold">Bayar</span>
+        </div>
+        <div class="w-10 h-0.5 bg-green-500 mx-1 mb-5"></div>
+        <div class="flex flex-col items-center gap-1">
+            <div
+                class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-dark text-white flex items-center justify-center font-semibold text-sm shadow-lg">
+                4</div><span class="text-xs text-primary font-semibold">Dokumen</span>
+        </div>
+    </div>
 
-        <!-- Upload Form -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white py-3">
-                <h5 class="mb-0"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Dokumen</h5>
-            </div>
-            <div class="card-body">
-                <form action="/customer/request/<?= $request['id'] ?>/upload-docs" method="POST"
-                    enctype="multipart/form-data">
-                    <?= csrf_field() ?>
-
-                    <!-- STNK Belakang -->
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-file-earmark-image text-primary me-1"></i>
-                            STNK Tampak Belakang <span class="text-danger">*</span>
-                        </label>
-                        <input type="file" class="form-control" name="stnk_belakang" accept="image/*" required>
-                        <small class="text-muted">Upload foto STNK bagian belakang (JPG, PNG, maks 5MB)</small>
-                        <div id="previewStnkBelakang" class="mt-2" style="display: none;">
-                            <img id="imgStnkBelakang" src="" alt="Preview" class="img-fluid rounded"
-                                style="max-height: 200px;">
-                        </div>
-                    </div>
-
-                    <!-- KTP -->
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-person-vcard text-primary me-1"></i>
-                            KTP <span class="text-danger">*</span>
-                        </label>
-                        <input type="file" class="form-control" name="ktp" accept="image/*" required>
-                        <small class="text-muted">Upload foto KTP pemilik kendaraan (JPG, PNG, maks 5MB)</small>
-                        <div id="previewKtp" class="mt-2" style="display: none;">
-                            <img id="imgKtp" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
-                        </div>
-                    </div>
-
-                    <!-- BPKB (Opsional) -->
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-journal-bookmark text-primary me-1"></i>
-                            BPKB <span class="badge bg-secondary">Opsional</span>
-                        </label>
-                        <input type="file" class="form-control" name="bpkb" accept="image/*">
-                        <small class="text-muted">Upload foto BPKB jika tersedia (JPG, PNG, maks 5MB)</small>
-                        <div id="previewBpkb" class="mt-2" style="display: none;">
-                            <img id="imgBpkb" src="" alt="Preview" class="img-fluid rounded" style="max-height: 200px;">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 btn-lg">
-                        <i class="bi bi-check-circle me-2"></i>Kirim Dokumen
-                    </button>
-                </form>
+    <!-- Info -->
+    <div class="bg-white rounded-xl shadow-sm mb-4 overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100">
+            <h5 class="font-semibold text-sm m-0"><i class="bi bi-file-earmark-text mr-2"></i>Permintaan
+                #<?= str_pad($request['id'], 5, '0', STR_PAD_LEFT) ?> — <?= $request['service_name'] ?></h5>
+        </div>
+        <div class="p-5">
+            <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg text-sm">
+                <i class="bi bi-info-circle mr-2"></i>Silakan upload dokumen-dokumen berikut untuk melengkapi pengajuan
+                Anda.
             </div>
         </div>
     </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-primary text-white px-5 py-3">
+            <h5 class="font-semibold text-sm m-0"><i class="bi bi-cloud-arrow-up mr-2"></i>Upload Dokumen</h5>
+        </div>
+        <div class="p-5">
+            <form action="/customer/request/<?= $request['id'] ?>/upload-docs" method="POST"
+                enctype="multipart/form-data">
+                <?= csrf_field() ?>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">
+                        <i class="bi bi-file-earmark-image text-primary mr-1"></i>STNK Tampak Belakang <span
+                            class="text-red-500">*</span>
+                    </label>
+                    <input type="file" name="stnk_belakang" accept="image/*" required
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-primary/10 file:text-primary file:font-medium">
+                    <small class="text-slate-400 text-xs">JPG, PNG, maks 5MB</small>
+                    <div id="previewStnkBelakang" class="mt-2 hidden"><img id="imgStnkBelakang" src="" alt="Preview"
+                            class="max-h-48 rounded-lg"></div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">
+                        <i class="bi bi-person-vcard text-primary mr-1"></i>KTP <span class="text-red-500">*</span>
+                    </label>
+                    <input type="file" name="ktp" accept="image/*" required
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-primary/10 file:text-primary file:font-medium">
+                    <small class="text-slate-400 text-xs">JPG, PNG, maks 5MB</small>
+                    <div id="previewKtp" class="mt-2 hidden"><img id="imgKtp" src="" alt="Preview"
+                            class="max-h-48 rounded-lg"></div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">
+                        <i class="bi bi-journal-bookmark text-primary mr-1"></i>BPKB <span
+                            class="text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full ml-1">Opsional</span>
+                    </label>
+                    <input type="file" name="bpkb" accept="image/*"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-primary/10 file:text-primary file:font-medium">
+                    <small class="text-slate-400 text-xs">JPG, PNG, maks 5MB</small>
+                    <div id="previewBpkb" class="mt-2 hidden"><img id="imgBpkb" src="" alt="Preview"
+                            class="max-h-48 rounded-lg"></div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 rounded-lg transition-colors">
+                    <i class="bi bi-check-circle mr-2"></i>Kirim Dokumen
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
-
-<style>
-    .step-progress {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem 0;
-    }
-
-    .step-progress-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .step-progress-item span {
-        font-size: 0.75rem;
-        color: #94a3b8;
-        font-weight: 500;
-    }
-
-    .step-progress-item.active span,
-    .step-progress-item.completed span {
-        color: #2563eb;
-        font-weight: 600;
-    }
-
-    .step-circle {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: #e2e8f0;
-        color: #94a3b8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        font-size: 0.875rem;
-    }
-
-    .step-progress-item.active .step-circle {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: white;
-        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
-    }
-
-    .step-progress-item.completed .step-circle {
-        background: #22c55e;
-        color: white;
-    }
-
-    .step-progress-line {
-        width: 60px;
-        height: 2px;
-        background: #e2e8f0;
-        margin: 0 0.5rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .step-progress-line.completed {
-        background: #22c55e;
-    }
-</style>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script>
-    // Preview uploads
-    function setupPreview(inputName, previewId, imgId) {
-        document.querySelector('input[name="' + inputName + '"]').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    document.getElementById(imgId).src = e.target.result;
-                    document.getElementById(previewId).style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    }
-
+    function setupPreview(n, p, i) { document.querySelector('input[name="' + n + '"]').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) { var r = new FileReader(); r.onload = function (e) { document.getElementById(i).src = e.target.result; document.getElementById(p).classList.remove('hidden') }; r.readAsDataURL(f) } }) }
     setupPreview('stnk_belakang', 'previewStnkBelakang', 'imgStnkBelakang');
     setupPreview('ktp', 'previewKtp', 'imgKtp');
     setupPreview('bpkb', 'previewBpkb', 'imgBpkb');

@@ -14,6 +14,15 @@ $routes->get('/register', 'AuthController::register');
 $routes->post('/register', 'AuthController::attemptRegister');
 $routes->get('/logout', 'AuthController::logout');
 
+// Image server route
+$routes->get('writable/uploads/(.*)', 'Home::serveImage/$1');
+
+// API routes (AJAX Polling)
+$routes->group('api', function ($routes) {
+    $routes->get('request/(:num)/status', 'ApiController::checkStatus/$1');
+    $routes->get('chat/(:num)/new-messages', 'ApiController::getNewMessages/$1');
+});
+
 // Customer routes (protected)
 $routes->group('customer', ['filter' => 'customer'], function ($routes) {
     $routes->get('dashboard', 'CustomerController::dashboard');
@@ -69,5 +78,7 @@ $routes->group('admin', ['filter' => 'admin'], function ($routes) {
 
     // Payment settings
     $routes->get('payment-settings', 'AdminController::paymentSettings');
-    $routes->post('payment-settings', 'AdminController::savePaymentSettings');
+    $routes->post('payment-settings/qris', 'AdminController::saveQris');
+    $routes->post('payment-settings/bank/add', 'AdminController::addBankAccount');
+    $routes->post('payment-settings/bank/delete/(:num)', 'AdminController::deleteBankAccount/$1');
 });

@@ -1,57 +1,34 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
-        <?php if (!empty($notifications)): ?>
-            <div class="list-group list-group-flush">
-                <?php foreach ($notifications as $notif): ?>
-                    <a href="<?= $notif['type'] === 'status_update' || $notif['type'] === 'chat' ? '/customer/request/' . $notif['reference_id'] : '#' ?>" 
-                       class="list-group-item list-group-item-action <?= !$notif['is_read'] ? 'bg-light' : '' ?>">
-                        <div class="d-flex align-items-start">
-                            <div class="notification-icon me-3">
-                                <?php if ($notif['type'] === 'status_update'): ?>
-                                    <i class="bi bi-arrow-repeat text-primary"></i>
-                                <?php elseif ($notif['type'] === 'chat'): ?>
-                                    <i class="bi bi-chat-dots text-info"></i>
-                                <?php else: ?>
-                                    <i class="bi bi-bell text-secondary"></i>
-                                <?php endif; ?>
-                            </div>
-                            <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between">
-                                    <h6 class="mb-1"><?= $notif['title'] ?></h6>
-                                    <small class="text-muted"><?= date('d M Y, H:i', strtotime($notif['created_at'])) ?></small>
-                                </div>
-                                <p class="mb-0 text-muted"><?= $notif['message'] ?></p>
-                            </div>
-                            <?php if (!$notif['is_read']): ?>
-                                <span class="badge bg-primary ms-2">Baru</span>
-                            <?php endif; ?>
-                        </div>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        <?php else: ?>
-            <div class="text-center py-5">
-                <i class="bi bi-bell-slash text-muted" style="font-size: 4rem;"></i>
-                <h5 class="mt-3 text-muted">Tidak Ada Notifikasi</h5>
-                <p class="text-muted">Anda akan menerima notifikasi tentang status permintaan Anda di sini.</p>
-            </div>
-        <?php endif; ?>
+<?php if (empty($notifications)): ?>
+    <div class="text-center py-16">
+        <i class="bi bi-bell-slash text-slate-300 text-6xl"></i>
+        <h5 class="mt-4 text-slate-500 font-semibold">Tidak Ada Notifikasi</h5>
+        <p class="text-slate-400 text-sm">Anda belum memiliki notifikasi baru.</p>
     </div>
-</div>
-
-<style>
-    .notification-icon {
-        width: 40px;
-        height: 40px;
-        background: #f1f5f9;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-    }
-</style>
+<?php else: ?>
+    <div class="space-y-2">
+        <?php foreach ($notifications as $notif): ?>
+            <a href="<?= $notif['link'] ?? '#' ?>"
+                class="no-underline block bg-white rounded-xl shadow-sm hover:shadow-md transition-all p-4 <?= empty($notif['read_at']) ? 'border-l-4 border-primary' : '' ?>">
+                <div class="flex items-start gap-3">
+                    <div
+                        class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 <?= empty($notif['read_at']) ? 'bg-primary/10 text-primary' : 'bg-slate-100 text-slate-400' ?>">
+                        <i class="bi <?= $notif['icon'] ?? 'bi-bell' ?>"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-slate-800 m-0 <?= empty($notif['read_at']) ? 'font-semibold' : '' ?>">
+                            <?= $notif['message'] ?></p>
+                        <span class="text-xs text-slate-400 mt-1 block"><i
+                                class="bi bi-clock mr-1"></i><?= date('d M Y, H:i', strtotime($notif['created_at'])) ?></span>
+                    </div>
+                    <?php if (empty($notif['read_at'])): ?>
+                        <div class="w-2 h-2 bg-primary rounded-full flex-shrink-0 mt-2"></div>
+                    <?php endif; ?>
+                </div>
+            </a>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <?= $this->endSection() ?>

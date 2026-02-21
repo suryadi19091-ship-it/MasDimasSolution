@@ -1,116 +1,89 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="row">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0">
-                    <i class="bi bi-<?= isset($service) ? 'pencil' : 'plus-circle' ?> me-2"></i>
-                    <?= isset($service) ? 'Edit Layanan' : 'Tambah Layanan Baru' ?>
-                </h5>
-            </div>
-            <div class="card-body">
-                <form
-                    action="<?= isset($service) ? '/admin/service/' . $service['id'] . '/edit' : '/admin/service/add' ?>"
-                    method="POST">
-                    <?= csrf_field() ?>
-
-                    <div class="mb-3">
-                        <label for="name" class="form-label">Nama Layanan <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="name" name="name"
-                            value="<?= old('name', $service['name'] ?? '') ?>" required>
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-primary text-white px-5 py-3">
+            <h5 class="font-semibold text-sm m-0"><i
+                    class="bi bi-gear mr-2"></i><?= isset($service) ? 'Edit Layanan' : 'Tambah Layanan' ?></h5>
+        </div>
+        <div class="p-5">
+            <form action="<?= isset($service) ? '/admin/service/update/' . $service['id'] : '/admin/service/store' ?>"
+                method="POST">
+                <?= csrf_field() ?>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Layanan <span
+                            class="text-red-500">*</span></label>
+                    <input type="text" name="name" value="<?= $service['name'] ?? '' ?>" required
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+                        placeholder="Contoh: Perpanjangan STNK">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Deskripsi</label>
+                    <textarea name="description" rows="3"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+                        placeholder="Deskripsi layanan..."><?= $service['description'] ?? '' ?></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Harga (Rp) <span
+                                class="text-red-500">*</span></label>
+                        <input type="number" name="price" value="<?= $service['price'] ?? '' ?>" required min="0"
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+                            placeholder="0">
                     </div>
-
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Deskripsi</label>
-                        <textarea class="form-control" id="description" name="description"
-                            rows="3"><?= old('description', $service['description'] ?? '') ?></textarea>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="price" class="form-label">Harga (Rp)</label>
-                            <input type="number" class="form-control" id="price" name="price"
-                                value="<?= old('price', $service['price'] ?? 0) ?>" min="0" step="1000">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="icon" class="form-label">Icon (Bootstrap Icons)</label>
-                            <input type="text" class="form-control" id="icon" name="icon"
-                                value="<?= old('icon', $service['icon'] ?? '') ?>" placeholder="bi-file-earmark-text">
-                            <small class="text-muted">Lihat: <a href="https://icons.getbootstrap.com/"
-                                    target="_blank">Bootstrap Icons</a></small>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="service_category" class="form-label">Kategori Layanan</label>
-                        <select class="form-select" id="service_category" name="service_category">
-                            <option value="perpanjangan" <?= old('service_category', $service['service_category'] ?? '') === 'perpanjangan' ? 'selected' : '' ?>>Perpanjangan / Balik Nama 1 Daerah</option>
-                            <option value="balik_nama_luar_daerah" <?= old('service_category', $service['service_category'] ?? '') === 'balik_nama_luar_daerah' ? 'selected' : '' ?>>
-                                Balik Nama Luar Daerah</option>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori <span
+                                class="text-red-500">*</span></label>
+                        <select name="category" required
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option value="perpanjangan" <?= ($service['category'] ?? '') === 'perpanjangan' ? 'selected' : '' ?>>Perpanjangan</option>
+                            <option value="balik_nama" <?= ($service['category'] ?? '') === 'balik_nama' ? 'selected' : '' ?>>Balik Nama</option>
+                            <option value="mutasi" <?= ($service['category'] ?? '') === 'mutasi' ? 'selected' : '' ?>>
+                                Mutasi</option>
                         </select>
-                        <small class="text-muted">Menentukan tahapan proses tracking (3 langkah)</small>
                     </div>
-
-                    <div class="mb-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1"
-                                <?= old('is_active', $service['is_active'] ?? 1) ? 'checked' : '' ?>>
-                            <label class="form-check-label" for="is_active">
-                                Layanan Aktif
-                            </label>
-                        </div>
-                    </div>
-
-                    <hr>
-
-                    <h6 class="mb-3"><i class="bi bi-list-check me-2"></i>Persyaratan Dokumen</h6>
-
-                    <div id="requirements-container">
-                        <?php if (isset($service['requirements']) && !empty($service['requirements'])): ?>
-                            <?php foreach ($service['requirements'] as $index => $req): ?>
-                                <div class="requirement-row border rounded p-3 mb-3">
-                                    <div class="row">
-                                        <div class="col-md-5 mb-2">
-                                            <input type="text" class="form-control" name="requirements[<?= $index ?>][name]"
-                                                value="<?= $req['requirement_name'] ?>" placeholder="Nama Persyaratan">
-                                        </div>
-                                        <div class="col-md-5 mb-2">
-                                            <input type="text" class="form-control"
-                                                name="requirements[<?= $index ?>][description]"
-                                                value="<?= $req['description'] ?>" placeholder="Keterangan">
-                                        </div>
-                                        <div class="col-md-2 mb-2 d-flex align-items-center">
-                                            <div class="form-check me-2">
-                                                <input class="form-check-input" type="checkbox"
-                                                    name="requirements[<?= $index ?>][mandatory]" <?= $req['is_mandatory'] ? 'checked' : '' ?>>
-                                                <label class="form-check-label small">Wajib</label>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-outline-danger remove-requirement">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Icon (Bootstrap Icons)</label>
+                    <input type="text" name="icon" value="<?= $service['icon'] ?? '' ?>"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+                        placeholder="bi-calendar-check">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Persyaratan Dokumen</label>
+                    <div id="requirementsList" class="space-y-2">
+                        <?php if (!empty($service['requirements'])): ?>
+                            <?php foreach ($service['requirements'] as $req): ?>
+                                <div class="flex gap-2"><input type="text" name="requirements[]" value="<?= $req ?>"
+                                        class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"><button
+                                        type="button" class="text-red-500 px-2" onclick="this.parentElement.remove()"><i
+                                            class="bi bi-trash"></i></button></div>
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
+                    <button type="button" onclick="addRequirement()" class="mt-2 text-primary text-sm font-medium"><i
+                            class="bi bi-plus-circle mr-1"></i>Tambah Persyaratan</button>
+                </div>
 
-                    <button type="button" class="btn btn-outline-secondary mb-4" id="add-requirement">
-                        <i class="bi bi-plus me-2"></i>Tambah Persyaratan
-                    </button>
-
-                    <hr>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-2"></i>Simpan
-                        </button>
-                        <a href="/admin/services" class="btn btn-outline-secondary">Batal</a>
+                <?php if (isset($service)): ?>
+                    <div class="mb-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" <?= ($service['is_active'] ?? 1) ? 'checked' : '' ?> class="accent-primary">
+                            <span class="text-sm font-medium">Layanan Aktif</span>
+                        </label>
                     </div>
-                </form>
-            </div>
+                <?php endif; ?>
+
+                <div class="flex gap-3">
+                    <button type="submit"
+                        class="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"><i
+                            class="bi bi-check-circle mr-2"></i>Simpan</button>
+                    <a href="/admin/services"
+                        class="border border-slate-300 text-slate-600 px-4 py-2.5 rounded-lg text-sm hover:bg-slate-50">Batal</a>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -118,39 +91,6 @@
 
 <?= $this->section('scripts') ?>
 <script>
-    let reqIndex = <?= isset($service['requirements']) ? count($service['requirements']) : 0 ?>;
-
-    document.getElementById('add-requirement').addEventListener('click', function () {
-        const container = document.getElementById('requirements-container');
-        const html = `
-            <div class="requirement-row border rounded p-3 mb-3">
-                <div class="row">
-                    <div class="col-md-5 mb-2">
-                        <input type="text" class="form-control" name="requirements[${reqIndex}][name]" placeholder="Nama Persyaratan">
-                    </div>
-                    <div class="col-md-5 mb-2">
-                        <input type="text" class="form-control" name="requirements[${reqIndex}][description]" placeholder="Keterangan">
-                    </div>
-                    <div class="col-md-2 mb-2 d-flex align-items-center">
-                        <div class="form-check me-2">
-                            <input class="form-check-input" type="checkbox" name="requirements[${reqIndex}][mandatory]" checked>
-                            <label class="form-check-label small">Wajib</label>
-                        </div>
-                        <button type="button" class="btn btn-sm btn-outline-danger remove-requirement">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-        container.insertAdjacentHTML('beforeend', html);
-        reqIndex++;
-    });
-
-    document.addEventListener('click', function (e) {
-        if (e.target.closest('.remove-requirement')) {
-            e.target.closest('.requirement-row').remove();
-        }
-    });
+    function addRequirement() { var d = document.createElement('div'); d.className = 'flex gap-2'; d.innerHTML = '<input type="text" name="requirements[]" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Nama persyaratan"><button type="button" class="text-red-500 px-2" onclick="this.parentElement.remove()"><i class="bi bi-trash"></i></button>'; document.getElementById('requirementsList').appendChild(d) }
 </script>
 <?= $this->endSection() ?>

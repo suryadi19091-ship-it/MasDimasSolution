@@ -1,86 +1,87 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Daftar Permintaan</h4>
-</div>
-
 <!-- Filter Tabs -->
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body py-2">
-        <div class="d-flex flex-wrap gap-2">
-            <a href="/admin/requests"
-                class="btn btn-sm <?= empty($filter) ? 'btn-primary' : 'btn-outline-secondary' ?>">Semua</a>
-            <a href="/admin/requests?status=menunggu_estimasi"
-                class="btn btn-sm <?= $filter === 'menunggu_estimasi' ? 'btn-warning' : 'btn-outline-warning' ?>">Menunggu
-                Estimasi</a>
-            <a href="/admin/requests?status=estimasi_dikirim"
-                class="btn btn-sm <?= $filter === 'estimasi_dikirim' ? 'btn-info' : 'btn-outline-info' ?>">Estimasi
-                Dikirim</a>
-            <a href="/admin/requests?status=menunggu_pembayaran"
-                class="btn btn-sm <?= $filter === 'menunggu_pembayaran' ? 'btn-warning' : 'btn-outline-warning' ?>">Menunggu
-                Bayar</a>
-            <a href="/admin/requests?status=upload_dokumen"
-                class="btn btn-sm <?= $filter === 'upload_dokumen' ? 'btn-info' : 'btn-outline-info' ?>">Upload
-                Dokumen</a>
-            <a href="/admin/requests?status=masuk_birojasa"
-                class="btn btn-sm <?= $filter === 'masuk_birojasa' ? 'btn-primary' : 'btn-outline-primary' ?>">Masuk
-                Birojasa</a>
-            <a href="/admin/requests?status=selesai"
-                class="btn btn-sm <?= $filter === 'selesai' ? 'btn-success' : 'btn-outline-success' ?>">Selesai</a>
-            <a href="/admin/requests?status=dibatalkan"
-                class="btn btn-sm <?= $filter === 'dibatalkan' ? 'btn-danger' : 'btn-outline-danger' ?>">Dibatalkan</a>
-        </div>
+<div class="bg-white rounded-xl shadow-sm mb-4 p-3">
+    <div class="flex flex-wrap gap-2">
+        <?php
+        $filters = [
+            '' => 'Semua',
+            'menunggu_estimasi' => 'Menunggu Estimasi',
+            'estimasi_dikirim' => 'Estimasi Dikirim',
+            'menunggu_pembayaran' => 'Menunggu Bayar',
+            'upload_dokumen' => 'Upload Dokumen',
+            'masuk_birojasa' => 'Masuk Birojasa',
+            'selesai' => 'Selesai',
+            'dibatalkan' => 'Dibatalkan',
+        ];
+        foreach ($filters as $key => $label):
+            $isActive = ($filter ?? '') === $key || (empty($filter) && empty($key));
+            ?>
+            <a href="/admin/requests<?= $key ? '?status=' . $key : '' ?>"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors <?= $isActive ? 'bg-primary text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">
+                <?= $label ?>
+            </a>
+        <?php endforeach; ?>
     </div>
 </div>
 
 <!-- Requests Table -->
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-0">
-        <?php if (empty($requests)): ?>
-            <div class="text-center py-5 text-muted">
-                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                <p class="mt-2">Tidak ada permintaan<?= $filter ? ' dengan filter ini' : '' ?>.</p>
-            </div>
-        <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Pelanggan</th>
-                            <th>Layanan</th>
-                            <th>No. Polisi</th>
-                            <th>Status</th>
-                            <th>Tanggal</th>
-                            <th></th>
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <?php if (empty($requests)): ?>
+        <div class="text-center py-12">
+            <i class="bi bi-inbox text-slate-300 text-5xl"></i>
+            <p class="text-slate-400 mt-2 text-sm">Tidak ada permintaan<?= $filter ? ' dengan filter ini' : '' ?>.</p>
+        </div>
+    <?php else: ?>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">ID</th>
+                        <th class="px-4 py-3 text-left font-semibold">Pelanggan</th>
+                        <th class="px-4 py-3 text-left font-semibold">Layanan</th>
+                        <th class="px-4 py-3 text-left font-semibold">No. Polisi</th>
+                        <th class="px-4 py-3 text-left font-semibold">Status</th>
+                        <th class="px-4 py-3 text-left font-semibold">Tanggal</th>
+                        <th class="px-4 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($requests as $req): ?>
+                        <?php
+                        $statusMap = [
+                            'menunggu_estimasi' => ['bg-yellow-100 text-yellow-800', 'Menunggu Estimasi'],
+                            'estimasi_dikirim' => ['bg-blue-100 text-blue-800', 'Estimasi Dikirim'],
+                            'menunggu_pembayaran' => ['bg-orange-100 text-orange-800', 'Menunggu Bayar'],
+                            'pembayaran_diverifikasi' => ['bg-cyan-100 text-cyan-800', 'Bayar Verified'],
+                            'menunggu_dokumen' => ['bg-purple-100 text-purple-800', 'Upload Dokumen'],
+                            'masuk_birojasa' => ['bg-indigo-100 text-indigo-800', 'Masuk Birojasa'],
+                            'masuk_samsat' => ['bg-indigo-100 text-indigo-800', 'Masuk Samsat'],
+                            'selesai' => ['bg-green-100 text-green-800', 'Selesai'],
+                            'ditolak' => ['bg-red-100 text-red-800', 'Ditolak'],
+                        ];
+                        $s = $statusMap[$req['status']] ?? ['bg-slate-100 text-slate-800', $req['status']];
+                        ?>
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-semibold">#<?= str_pad($req['id'], 5, '0', STR_PAD_LEFT) ?></td>
+                            <td class="px-4 py-3"><?= $req['customer_name'] ?></td>
+                            <td class="px-4 py-3"><?= $req['service_name'] ?></td>
+                            <td class="px-4 py-3 text-primary font-semibold"><?= $req['no_polisi'] ?? '-' ?></td>
+                            <td class="px-4 py-3"><span
+                                    class="text-xs px-2 py-0.5 rounded-full font-medium <?= $s[0] ?>"><?= $s[1] ?></span></td>
+                            <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">
+                                <?= date('d M Y H:i', strtotime($req['created_at'])) ?></td>
+                            <td class="px-4 py-3">
+                                <a href="/admin/request/<?= $req['id'] ?>"
+                                    class="text-primary hover:text-primary-dark text-sm font-medium"><i
+                                        class="bi bi-eye mr-1"></i>Detail</a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($requests as $req): ?>
-                            <tr>
-                                <td class="fw-semibold">#<?= str_pad($req['id'], 5, '0', STR_PAD_LEFT) ?></td>
-                                <td><?= $req['customer_name'] ?></td>
-                                <td><?= $req['service_name'] ?></td>
-                                <td class="text-primary fw-semibold"><?= $req['no_polisi'] ?? '-' ?></td>
-                                <td>
-                                    <span
-                                        class="badge bg-<?= \App\Models\RequestStatusHistoryModel::getStatusColor($req['status']) ?>">
-                                        <?= \App\Models\RequestStatusHistoryModel::getStatusLabel($req['status']) ?>
-                                    </span>
-                                </td>
-                                <td class="text-muted small"><?= date('d M Y H:i', strtotime($req['created_at'])) ?></td>
-                                <td>
-                                    <a href="/admin/request/<?= $req['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-eye me-1"></i>Detail
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </div>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </div>
 <?= $this->endSection() ?>
