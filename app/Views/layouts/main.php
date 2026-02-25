@@ -177,6 +177,11 @@
                             <p class="text-sm font-semibold text-slate-800"><?= session()->get('user_name') ?></p>
                             <p class="text-xs text-slate-500"><?= session()->get('user_email') ?></p>
                         </div>
+                        <a href="<?= session()->get('role') === 'admin' ? '/admin/profile' : '/customer/profile' ?>"
+                            class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <i class="bi bi-person-circle"></i> Profil Saya
+                        </a>
+                        <div class="border-t border-slate-100 my-1"></div>
                         <a href="/logout"
                             class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                             <i class="bi bi-box-arrow-left"></i> Keluar

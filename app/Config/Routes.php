@@ -25,12 +25,15 @@ $routes->group('api', function ($routes) {
 
 // Customer routes (protected)
 $routes->group('customer', ['filter' => 'customer'], function ($routes) {
+    $routes->get('profile', 'ProfileController::index');
+    $routes->post('profile', 'ProfileController::update');
     $routes->get('dashboard', 'CustomerController::dashboard');
     $routes->get('services', 'CustomerController::services');
     $routes->get('service/(:num)', 'CustomerController::serviceDetail/$1');
 
     // New multi-step flow
     $routes->post('request/submit-initial', 'CustomerController::submitInitial');
+    $routes->get('request/(:num)/waiting-payment', 'CustomerController::waitingPaymentConfirmation/$1');
     $routes->get('request/(:num)/waiting', 'CustomerController::waitingEstimate/$1');
     $routes->get('request/(:num)/confirm', 'CustomerController::confirmEstimate/$1');
     $routes->post('request/(:num)/approve', 'CustomerController::approveEstimate/$1');
@@ -55,6 +58,8 @@ $routes->group('customer', ['filter' => 'customer'], function ($routes) {
 
 // Admin routes (protected)
 $routes->group('admin', ['filter' => 'admin'], function ($routes) {
+    $routes->get('profile', 'ProfileController::index');
+    $routes->post('profile', 'ProfileController::update');
     $routes->get('dashboard', 'AdminController::dashboard');
     $routes->get('requests', 'AdminController::requests');
     $routes->get('request/(:num)', 'AdminController::requestDetail/$1');
@@ -63,6 +68,7 @@ $routes->group('admin', ['filter' => 'admin'], function ($routes) {
     // New admin actions
     $routes->post('request/(:num)/estimate', 'AdminController::submitEstimate/$1');
     $routes->post('request/(:num)/confirm-payment', 'AdminController::confirmPayment/$1');
+    $routes->post('request/(:num)/reject-payment', 'AdminController::rejectPayment/$1');
     $routes->post('request/(:num)/process-status', 'AdminController::updateProcessStatus/$1');
 
     $routes->get('services', 'AdminController::services');

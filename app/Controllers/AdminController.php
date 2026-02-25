@@ -141,10 +141,36 @@ class AdminController extends BaseController
             $id,
             'upload_dokumen',
             session()->get('user_id'),
-            'Pembayaran dikonfirmasi oleh admin'
+            'Pembayaran dikonfirmasi oleh admin — LOLOS'
         );
 
-        return redirect()->to('/admin/request/' . $id)->with('success', 'Pembayaran berhasil dikonfirmasi.');
+        return redirect()->to('/admin/request/' . $id)->with('success', 'Pembayaran berhasil dikonfirmasi (Lolos).');
+    }
+
+    /**
+     * Reject payment — return customer to payment page
+     */
+    public function rejectPayment($id)
+    {
+        $request = $this->serviceRequestModel->find($id);
+
+        if (!$request) {
+            return redirect()->to('/admin/requests')->with('error', 'Permintaan tidak ditemukan.');
+        }
+
+        $this->serviceRequestModel->update($id, [
+            'payment_status' => 'pending',
+            'payment_proof' => null,
+        ]);
+
+        $this->serviceRequestModel->updateStatus(
+            $id,
+            'menunggu_pembayaran',
+            session()->get('user_id'),
+            'Pembayaran ditolak oleh admin — Tidak Lolos. Customer diminta upload ulang bukti.'
+        );
+
+        return redirect()->to('/admin/request/' . $id)->with('success', 'Pembayaran ditolak. Customer dikembalikan ke halaman pembayaran.');
     }
 
     /**

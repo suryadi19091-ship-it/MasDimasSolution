@@ -321,14 +321,15 @@ class CustomerController extends BaseController
             $statusNote .= ' - Bayar langsung di kantor';
         }
 
+        // All methods require admin confirmation before upload-docs
         $this->serviceRequestModel->updateStatus(
             $id,
-            'upload_dokumen',
+            'menunggu_konfirmasi_pembayaran',
             session()->get('user_id'),
             $statusNote
         );
 
-        return redirect()->to('/customer/request/' . $id . '/upload-docs')->with('success', 'Pembayaran berhasil disubmit! Silakan upload dokumen yang diperlukan.');
+        return redirect()->to('/customer/request/' . $id . '/waiting-payment')->with('success', 'Pembayaran berhasil dikonfirmasi! Menunggu verifikasi dari admin.');
     }
 
     /**
@@ -441,6 +442,35 @@ class CustomerController extends BaseController
     }
 
     /**
+     * Step 4b: Waiting for admin to confirm payment
+     */
+    public function waitingPaymentConfirmation($id)
+    {
+        $request = $this->serviceRequestModel->getWithDetails($id);
+
+        if (!$request || $request['user_id'] != session()->get('user_id')) {
+            return redirect()->to('/customer/my-requests')->with('error', 'Permintaan tidak ditemukan.');
+        }
+
+        // If already confirmed by admin, redirect to upload-docs
+        if ($request['status'] === 'upload_dokumen') {
+            return redirect()->to('/customer/request/' . $id . '/upload-docs');
+        }
+
+        // If somehow reverted, redirect to payment page
+        if ($request['status'] === 'menunggu_pembayaran') {
+            return redirect()->to('/customer/request/' . $id . '/payment');
+        }
+
+        $data = [
+            'title' => 'Menunggu Konfirmasi Pembayaran',
+            'request' => $request,
+        ];
+
+        return view('customer/waiting_payment', $data);
+    }
+
+    /**
      * My requests history
      */
     public function myRequests()
@@ -474,6 +504,8 @@ class CustomerController extends BaseController
                 return redirect()->to('/customer/request/' . $id . '/confirm');
             case 'menunggu_pembayaran':
                 return redirect()->to('/customer/request/' . $id . '/payment');
+            case 'menunggu_konfirmasi_pembayaran':
+                return redirect()->to('/customer/request/' . $id . '/waiting-payment');
             case 'upload_dokumen':
                 return redirect()->to('/customer/request/' . $id . '/upload-docs');
         }

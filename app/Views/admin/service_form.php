@@ -56,7 +56,8 @@
                     <div id="requirementsList" class="space-y-2">
                         <?php if (!empty($service['requirements'])): ?>
                             <?php foreach ($service['requirements'] as $req): ?>
-                                <div class="flex gap-2"><input type="text" name="requirements[]" value="<?= $req ?>"
+                                <div class="flex gap-2"><input type="text" name="requirements[]"
+                                        value="<?= esc($req['requirement_name']) ?>"
                                         class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm"><button
                                         type="button" class="text-red-500 px-2" onclick="this.parentElement.remove()"><i
                                             class="bi bi-trash"></i></button></div>

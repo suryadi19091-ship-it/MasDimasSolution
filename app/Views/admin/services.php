@@ -40,7 +40,7 @@
                                     class="text-xs px-2 py-0.5 rounded-full font-medium <?= ($svc['is_active'] ?? 1) ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' ?>"><?= ($svc['is_active'] ?? 1) ? 'Aktif' : 'Nonaktif' ?></span>
                             </td>
                             <td class="px-4 py-3 text-center">
-                                <a href="/admin/service/edit/<?= $svc['id'] ?>"
+                                <a href="/admin/service/<?= $svc['id'] ?>/edit"
                                     class="text-primary hover:text-primary-dark mr-2"><i class="bi bi-pencil"></i></a>
                                 <form action="/admin/service/delete/<?= $svc['id'] ?>" method="POST" class="inline">
                                     <?= csrf_field() ?><button type="submit" class="text-red-500 hover:text-red-700"

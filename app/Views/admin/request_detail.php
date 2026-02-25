@@ -6,6 +6,7 @@ $statusMap = [
     'menunggu_estimasi' => ['bg-yellow-100 text-yellow-800', 'Menunggu Estimasi'],
     'estimasi_dikirim' => ['bg-blue-100 text-blue-800', 'Estimasi Dikirim'],
     'menunggu_pembayaran' => ['bg-orange-100 text-orange-800', 'Menunggu Bayar'],
+    'menunggu_konfirmasi_pembayaran' => ['bg-amber-100 text-amber-800', 'Konfirmasi Pembayaran'],
     'pembayaran_diverifikasi' => ['bg-cyan-100 text-cyan-800', 'Bayar Verified'],
     'menunggu_dokumen' => ['bg-purple-100 text-purple-800', 'Upload Dokumen'],
     'proses_admin' => ['bg-indigo-100 text-indigo-800', 'Proses Admin'],
@@ -171,7 +172,8 @@ $s = $statusMap[$request['status']] ?? ['bg-slate-100 text-slate-800', $request[
                         </div>
                         <?php if ($request['delivery_option'] === 'antar' && !empty($request['delivery_address'])): ?>
                             <div class="text-xs text-slate-600 mt-1">
-                                <?= nl2br(htmlspecialchars($request['delivery_address'])) ?></div>
+                                <?= nl2br(htmlspecialchars($request['delivery_address'])) ?>
+                            </div>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -220,31 +222,81 @@ $s = $statusMap[$request['status']] ?? ['bg-slate-100 text-slate-800', $request[
             </div>
         <?php endif; ?>
 
-        <!-- Payment Proof -->
-        <?php if ($request['payment_proof']): ?>
-            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <!-- Payment Confirmation Card -->
+        <?php if ($request['status'] === 'menunggu_konfirmasi_pembayaran' || $request['payment_proof'] || ($request['payment_method'] === 'cash' && $request['payment_status'] === 'pending')): ?>
+            <div
+                class="bg-white rounded-xl shadow-sm overflow-hidden border-l-4 <?= $request['payment_status'] === 'confirmed' ? 'border-green-500' : ($request['payment_status'] === 'rejected' ? 'border-red-500' : 'border-amber-400') ?>">
                 <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
-                    <h5 class="font-semibold text-sm m-0"><i class="bi bi-receipt mr-2"></i>Bukti Bayar</h5>
-                    <?php if ($request['payment_status'] === 'pending'): ?>
-                        <form action="/admin/request/<?= $request['id'] ?>/confirm-payment" method="POST">
-                            <?= csrf_field() ?><button type="submit"
-                                class="bg-green-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium"
-                                onclick="return confirm('Konfirmasi pembayaran?')"><i
-                                    class="bi bi-check-circle mr-1"></i>Konfirmasi</button>
-                        </form>
-                    <?php endif; ?>
-                </div>
-                <div class="p-5 text-center">
-                    <?php if (strpos($request['payment_proof'], 'uploads/') === 0): ?>
-                        <img src="<?= base_url('writable/' . $request['payment_proof']) ?>" alt="Bukti"
-                            class="max-h-72 rounded-lg inline-block cursor-pointer hover:opacity-90 transition-opacity"
-                            onclick="window.open(this.src,'_blank')">
+                    <h5 class="font-semibold text-sm m-0"><i class="bi bi-credit-card mr-2"></i>Verifikasi Pembayaran</h5>
+                    <?php $ps = $request['payment_status'] ?? 'unpaid'; ?>
+                    <?php if ($ps === 'confirmed'): ?>
+                        <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium"><i
+                                class="bi bi-check-circle mr-1"></i>Lolos</span>
+                    <?php elseif ($ps === 'rejected'): ?>
+                        <span class="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-full font-medium"><i
+                                class="bi bi-x-circle mr-1"></i>Tidak Lolos</span>
                     <?php else: ?>
-                        <img src="<?= base_url('writable/uploads/payment/' . $request['payment_proof']) ?>" alt="Bukti"
-                            class="max-h-72 rounded-lg inline-block cursor-pointer hover:opacity-90 transition-opacity"
-                            onclick="window.open(this.src,'_blank')">
+                        <span class="text-xs bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full font-medium animate-pulse"><i
+                                class="bi bi-clock mr-1"></i>Menunggu Verifikasi</span>
                     <?php endif; ?>
                 </div>
+
+                <!-- Payment method & amount summary -->
+                <div class="px-5 pt-4 pb-2 flex gap-4">
+                    <div class="flex-1 bg-slate-50 rounded-lg p-3 text-center">
+                        <p class="text-xs text-slate-400 mb-0.5">Metode</p>
+                        <p class="font-bold text-slate-800 text-sm uppercase"><?= esc($request['payment_method'] ?? '-') ?>
+                        </p>
+                    </div>
+                    <div class="flex-1 bg-slate-50 rounded-lg p-3 text-center">
+                        <p class="text-xs text-slate-400 mb-0.5">Total</p>
+                        <p class="font-bold text-primary text-sm">Rp
+                            <?= number_format($request['total_amount'], 0, ',', '.') ?></p>
+                    </div>
+                </div>
+
+                <!-- Proof image or cash indicator -->
+                <div class="p-5 text-center">
+                    <?php if ($request['payment_proof']): ?>
+                        <?php $proofSrc = strpos($request['payment_proof'], 'uploads/') === 0
+                            ? base_url('writable/' . $request['payment_proof'])
+                            : base_url('writable/uploads/payment/' . $request['payment_proof']); ?>
+                        <img src="<?= $proofSrc ?>" alt="Bukti Pembayaran"
+                            class="max-h-64 rounded-xl inline-block cursor-pointer shadow border border-slate-200 hover:opacity-90 transition-opacity"
+                            onclick="window.open(this.src,'_blank')" title="Klik untuk buka gambar">
+                        <p class="text-xs text-slate-400 mt-2"><i class="bi bi-zoom-in mr-1"></i>Klik gambar untuk memperbesar
+                        </p>
+                    <?php elseif ($request['payment_method'] === 'cash'): ?>
+                        <div class="py-6">
+                            <i class="bi bi-cash-coin text-5xl text-green-400 mb-3"></i>
+                            <p class="font-semibold text-slate-700 text-sm">Pembayaran Cash</p>
+                            <p class="text-xs text-slate-400 mt-1">Customer akan membayar langsung di kantor.<br>Konfirmasi
+                                setelah menerima pembayaran.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Action buttons — only when pending -->
+                <?php if ($ps === 'pending'): ?>
+                    <div class="px-5 pb-5 flex gap-3">
+                        <form action="/admin/request/<?= $request['id'] ?>/confirm-payment" method="POST" class="flex-1">
+                            <?= csrf_field() ?>
+                            <button type="submit"
+                                class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-2.5 rounded-xl transition-colors text-sm shadow-sm"
+                                onclick="return confirm('Konfirmasi pembayaran LOLOS?')">
+                                <i class="bi bi-check-circle-fill mr-2"></i>Lolos
+                            </button>
+                        </form>
+                        <form action="/admin/request/<?= $request['id'] ?>/reject-payment" method="POST" class="flex-1">
+                            <?= csrf_field() ?>
+                            <button type="submit"
+                                class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl transition-colors text-sm shadow-sm"
+                                onclick="return confirm('Tolak pembayaran ini? Customer akan dikembalikan ke halaman pembayaran.')">
+                                <i class="bi bi-x-circle-fill mr-2"></i>Tidak Lolos
+                            </button>
+                        </form>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
